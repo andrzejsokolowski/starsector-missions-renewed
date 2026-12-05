@@ -7,6 +7,7 @@ import com.fs.starfarer.api.campaign.TextPanelAPI;
 import com.fs.starfarer.api.campaign.econ.Industry;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.characters.PersonAPI;
+import com.fs.starfarer.api.impl.campaign.ids.Industries;
 import com.fs.starfarer.api.ui.SectorMapAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
@@ -14,11 +15,13 @@ import missionsrenewed.missions.ContractIntel;
 import missionsrenewed.missions.delivery.DeliveryContract;
 
 import java.awt.Color;
+import java.util.List;
 
 /**
  * A marine raid (design answer 14 on MSR-1): disrupt one named industry at a market hostile to the client.
- * The target is picked so its ground defence fits the tier. RaidListener reports the game's own raid
- * results. Peace between the two factions, or the target market dying, voids the contract.
+ * The target is picked so its ground defence fits the tier, and only among industries the raid screen lists.
+ * RaidListener reports the game's own raid and bombardment results. Peace between the two factions, or the
+ * target market dying, voids the contract.
  */
 public class RaidContract extends ContractIntel {
 
@@ -63,9 +66,38 @@ public class RaidContract extends ContractIntel {
         boolean named = industry != null && industryId.equals(industry.getId());
         boolean namedIsGone = target.getIndustry(industryId) == null;
         if (!named && !namedIsGone) return;
+        complete(dialog);
+    }
+
+    /**
+     * From RaidListener: a tactical or saturation bombardment finished at market, knocking out hit. It counts when
+     * it hit the named industry (or anything, once that industry is gone): the client wants it out of action.
+     */
+    void bombarded(MarketAPI market, List<Industry> hit, InteractionDialogAPI dialog) {
+        if (!isActive() || market != target || hit == null) return;
+        Industry named = target.getIndustry(industryId);
+        if (named == null ? hit.isEmpty() : !hit.contains(named)) return;
+        complete(dialog);
+    }
+
+    private void complete(InteractionDialogAPI dialog) {
         TextPanelAPI text = dialog == null ? null : dialog.getTextPanel();
         if (text != null) text.addPara("Somewhere at " + origin.getName() + ", " + client.getNameString() + " reads the damage report and smiles.");
         end(State.COMPLETED, text);
+    }
+
+    /**
+     * Up to 1.1.0 a raid could name a building no marine raid can reach (tagged unraidable: Patrol HQ, Military
+     * Base, High Command, ground defences, stations). Such a contract counts as done once that building is out of
+     * action: it was not when the contract was offered, and a bombardment is the only way the player can do it.
+     */
+    @Override
+    protected void advanceImpl(float amount) {
+        super.advanceImpl(amount);
+        if (!isActive() || target == null) return;
+        Industry named = target.getIndustry(industryId);
+        if (named == null || named.getSpec() == null || !named.getSpec().hasTag(Industries.TAG_UNRAIDABLE)) return;
+        if (named.isDisrupted()) end(State.COMPLETED, null);
     }
 
     // ----- offer -----
@@ -89,6 +121,13 @@ public class RaidContract extends ContractIntel {
         info.addPara("Deadline: %s days", 0f, h, "" + Math.round(durationDays));
         info.addPara("Raiding costs standing with %s.", 0f, Misc.getNegativeHighlightColor(), target.getFaction().getDisplayNameWithArticle());
         addTerms(info, 10f);
+    }
+
+    /** Offers built up to 1.1.0 could name a building the raid screen never lists. */
+    @Override
+    public boolean offerStillValid() {
+        Industry named = target == null ? null : target.getIndustry(industryId);
+        return named != null && named.getSpec() != null && !named.getSpec().hasTag(Industries.TAG_UNRAIDABLE);
     }
 
     @Override

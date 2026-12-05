@@ -183,6 +183,14 @@ public abstract class ContractIntel extends BaseIntelPlugin {
         return null;
     }
 
+    /**
+     * False when an unsigned offer kept on a board (built by an older version) can no longer be done; the board
+     * then builds that line again.
+     */
+    public boolean offerStillValid() {
+        return true;
+    }
+
     /** The line after the player signs. */
     public abstract String signText();
 

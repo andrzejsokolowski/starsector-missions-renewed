@@ -65,12 +65,17 @@ public final class RaidContracts {
                 advance, reward - advance, penalty, Math.max(40f, days));
     }
 
-    /** An industry the raid can disrupt, industries before structures. Never the population itself. */
+    /**
+     * An industry the raid can disrupt, industries before structures. Never the population itself, and never one
+     * tagged unraidable (Patrol HQ, Military Base, High Command, ground defences, stations): the game's raid screen
+     * does not list those (StandardGroundRaidObjectivesCreator), only a bombardment reaches them.
+     */
     private static Industry pickIndustry(MarketAPI market, Random random) {
         WeightedRandomPicker<Industry> picker = new WeightedRandomPicker<>(random);
         for (Industry industry : market.getIndustries()) {
             if (!industry.canBeDisrupted() || industry.isDisrupted()) continue;
             if (Industries.POPULATION.equals(industry.getId())) continue;
+            if (industry.getSpec() == null || industry.getSpec().hasTag(Industries.TAG_UNRAIDABLE)) continue;
             picker.add(industry, industry.isIndustry() ? 3f : 1f);
         }
         return picker.pick();

@@ -1,3 +1,8 @@
+Version 1.1.1 (2026-12-05)
+- Raid contracts no longer name a target that marines can't raid, such as a Patrol HQ, Military Base, High Command, Ground Defenses or a station. Offers already on a board that name one are replaced.
+- A tactical or saturation bombardment that knocks out the raid target now completes the contract too.
+- Raid contracts you already signed on a target that marines can't raid complete once that target is out of action. If you already bombarded it and it is still out of action, the contract completes when you load the game.
+
 Version 1.1.0 (2026-11-22)
 - Offers for a job somewhere else show a small map of the place under the client, as vanilla bar missions do. "Show intel" on the map opens the intel screen at that place, where you can lay in a course.
 - Famous ship leads still show the ship, with a "Look at the map" option to switch to the map and back.

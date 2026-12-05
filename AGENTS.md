@@ -77,8 +77,11 @@ runs the checks and writes `MissionsRenewed.zip` in this folder. Mod id `mission
   Offers are built through `Contracts.safeBuild`, so a builder that throws gives no offer instead of a crash.
 - `src/missionsrenewed/missions/marines/` - `RaidContract` (disrupt a named industry at a market hostile to
   the client, picked by `MarketCMD.getDefenderStr` inside the tier's `marines` range; `RaidListener`,
-  transient, reports raids) and `RaidContracts` (raid or `delivery/GarrisonContract`, the player's marines
-  to a same-faction market).
+  transient, reports raids and tactical/saturation bombardments, which count when they hit the named industry)
+  and `RaidContracts` (raid or `delivery/GarrisonContract`, the player's marines to a same-faction market).
+  The target is never tagged `unraidable` (Patrol HQ, Military Base, High Command, ground defenses, stations:
+  the raid screen never lists them; MSR-10, 1.1.1). Contracts signed before 1.1.1 on such a target complete
+  once it is disrupted, and kept unsigned offers that name one fail `offerStillValid`, so the board rebuilds them.
 - `Places.pickSystem` (combat, expedition, salvage and famous ship leads) only takes systems that pass
   `Places.contractSafe` (0.8.4): no theme_special / pk_system / system_already_used_for_story /
   not_random_mission_target. Dangerous systems are allowed (Andrzej, 2026-11-15); `Places.dangerous`

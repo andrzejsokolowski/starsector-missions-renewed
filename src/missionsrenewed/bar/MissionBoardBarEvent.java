@@ -297,7 +297,11 @@ public class MissionBoardBarEvent extends BaseBarEvent {
         Offer offer = offers.get(line);
         MemoryAPI memory = market.getMemoryWithoutUpdate();
         Object stored = memory.get(contractKey(line));
-        if (stored instanceof ContractIntel) return (ContractIntel) stored;
+        if (stored instanceof ContractIntel) {
+            ContractIntel kept = (ContractIntel) stored;
+            if (kept.offerStillValid()) return kept;
+            memory.unset(contractKey(line));
+        }
 
         Tier tier = TierTable.get(offer.tier);
         if (tier == null) return null;

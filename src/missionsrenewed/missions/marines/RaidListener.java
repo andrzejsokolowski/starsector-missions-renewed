@@ -22,8 +22,19 @@ public class RaidListener implements ColonyPlayerHostileActListener {
     public void reportRaidForValuablesFinishedBeforeCargoShown(InteractionDialogAPI dialog, MarketAPI market, TempData actionData, CargoAPI cargo) {}
 
     @Override
-    public void reportTacticalBombardmentFinished(InteractionDialogAPI dialog, MarketAPI market, TempData actionData) {}
+    public void reportTacticalBombardmentFinished(InteractionDialogAPI dialog, MarketAPI market, TempData actionData) {
+        bombarded(dialog, market, actionData);
+    }
 
     @Override
-    public void reportSaturationBombardmentFinished(InteractionDialogAPI dialog, MarketAPI market, TempData actionData) {}
+    public void reportSaturationBombardmentFinished(InteractionDialogAPI dialog, MarketAPI market, TempData actionData) {
+        bombarded(dialog, market, actionData);
+    }
+
+    private static void bombarded(InteractionDialogAPI dialog, MarketAPI market, TempData actionData) {
+        if (actionData == null) return;
+        for (ContractIntel contract : ContractIntel.open()) {
+            if (contract instanceof RaidContract) ((RaidContract) contract).bombarded(market, actionData.bombardmentTargets, dialog);
+        }
+    }
 }
