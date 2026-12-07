@@ -12,6 +12,7 @@ import missionsrenewed.missions.delivery.DeliveryContracts;
 import missionsrenewed.missions.expedition.ExpeditionContracts;
 import missionsrenewed.missions.investment.InvestmentContracts;
 import missionsrenewed.missions.marines.RaidContracts;
+import missionsrenewed.missions.retrieval.RetrievalContracts;
 import missionsrenewed.tiers.Tier;
 
 import java.util.ArrayList;
@@ -86,6 +87,8 @@ public final class Contracts {
                 return ConquestContracts.build(origin, tier, random);
             case SALVAGE_LEAD:
                 return SalvageLeadContracts.build(origin, tier, random);
+            case RETRIEVAL:
+                return RetrievalContracts.build(origin, tier, random);
             default:
                 return null;
         }

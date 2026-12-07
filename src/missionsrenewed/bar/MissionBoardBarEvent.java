@@ -11,6 +11,7 @@ import missionsrenewed.Settings;
 import missionsrenewed.missions.ContractIntel;
 import missionsrenewed.missions.Contracts;
 import missionsrenewed.missions.MissionFamily;
+import missionsrenewed.missions.retrieval.RetrievalContract;
 import missionsrenewed.missions.ships.Hulls;
 import missionsrenewed.missions.ships.ShipOrderContract;
 import missionsrenewed.tiers.PlayerTier;
@@ -93,7 +94,20 @@ public class MissionBoardBarEvent extends BaseBarEvent {
     @Override
     public boolean shouldShowAtMarket(MarketAPI market) {
         if (Settings.testMode() && market != null && market.getPrimaryEntity() != null) return true;
-        return !shownLines(market).isEmpty() || !ordersAt(market).isEmpty();
+        return !shownLines(market).isEmpty() || !ordersAt(market).isEmpty() || !retrievalsAt(market).isEmpty();
+    }
+
+    /** Open retrieval contracts whose client sits in this market's bar, with the items already salvaged (MSR-32). */
+    private static List<RetrievalContract> retrievalsAt(MarketAPI market) {
+        List<RetrievalContract> result = new ArrayList<>();
+        if (market == null) return result;
+        for (ContractIntel contract : ContractIntel.open()) {
+            if (contract instanceof RetrievalContract && ((RetrievalContract) contract).getOrigin() == market
+                    && ((RetrievalContract) contract).isRetrieved()) {
+                result.add((RetrievalContract) contract);
+            }
+        }
+        return result;
     }
 
     /** Open ship orders whose client sits in this market's bar. */
@@ -115,7 +129,7 @@ public class MissionBoardBarEvent extends BaseBarEvent {
         // The bar picks its events only now and then, so the board can be on the list after its last contract was
         // taken, expired or hidden by a setting. No option then (Andrzej, 2026-11-16): an empty board is not worth
         // a click. Test mode keeps it for the spawner.
-        if (count == 0 && ordersAt(here).isEmpty() && !Settings.testMode()) return;
+        if (count == 0 && ordersAt(here).isEmpty() && retrievalsAt(here).isEmpty() && !Settings.testMode()) return;
         if (count > 0) {
             dialog.getTextPanel().addPara("The mission board has " + count + (count == 1 ? " contract" : " contracts") + " posted.");
         }
@@ -149,7 +163,8 @@ public class MissionBoardBarEvent extends BaseBarEvent {
         if (!keepPicture) dialog.getVisualPanel().fadeVisualOut();
         List<Integer> lines = shownLines(market);
         List<ShipOrderContract> orders = ordersAt(market);
-        if (lines.isEmpty() && orders.isEmpty()) {
+        List<RetrievalContract> retrievals = retrievalsAt(market);
+        if (lines.isEmpty() && orders.isEmpty() && retrievals.isEmpty()) {
             text.addPara("There are no contracts on the board.");
         }
         int unlocked = Proving.highestUnlocked();
@@ -171,6 +186,10 @@ public class MissionBoardBarEvent extends BaseBarEvent {
         for (ShipOrderContract order : orders) {
             options.addOption("Hand over " + Hulls.aClassName(order.hull()) + " to "
                     + order.getClientPerson().getNameString(), order);
+        }
+        for (RetrievalContract retrieval : retrievals) {
+            options.addOption("Hand over " + retrieval.itemsPhrase() + " to "
+                    + retrieval.getClientPerson().getNameString(), retrieval);
         }
         if (Settings.testMode()) {
             options.addOption("[Test mode] Spawn a contract", Option.TEST);
@@ -223,6 +242,8 @@ public class MissionBoardBarEvent extends BaseBarEvent {
             showBoard();
         } else if (optionData instanceof ShipOrderContract) {
             runSub(new HandOverBarEvent((ShipOrderContract) optionData));
+        } else if (optionData instanceof RetrievalContract) {
+            runSub(new RetrievalHandOverBarEvent((RetrievalContract) optionData));
         } else if (optionData == Option.TEST) {
             // The test spawner, built fresh each time.
             runSub(new TestContractBarEvent());

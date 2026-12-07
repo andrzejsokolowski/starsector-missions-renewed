@@ -1,3 +1,8 @@
+Version 1.2.0 (2026-12-07)
+- New job type: retrieval. Salvage the client's items from a cache or a derelict station and bring them back for the pay, or keep them and pay the penalty. AI cores at low tiers, colony items from tier 5, rarely an Omega core at tier 7. Higher tiers send you further, to bigger sites with more loot of their own and stronger guards.
+- Hand retrieved items over at the client's mission board. Docking alone never hands them over.
+- LunaLib: Retrieval switch and Retrieval pay multiplier.
+
 Version 1.1.1 (2026-12-05)
 - Raid contracts no longer name a target that marines can't raid, such as a Patrol HQ, Military Base, High Command, Ground Defenses or a station. Offers already on a board that name one are replaced.
 - A tactical or saturation bombardment that knocks out the raid target now completes the contract too.

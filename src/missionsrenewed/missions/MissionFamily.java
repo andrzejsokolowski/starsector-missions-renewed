@@ -35,7 +35,12 @@ public enum MissionFamily {
     /** Capture a market for the client's faction. Tier 3 and up, and only with Nexerelin. Scales with market size. */
     CONQUEST("conquest", true, 5),
     /** Pay for the location of a debris field full of salvage. Scales with the loot. */
-    SALVAGE_LEAD("salvage lead", true);
+    SALVAGE_LEAD("salvage lead", true),
+    /**
+     * Salvage an item (AI cores, colony items, rarely an Omega core) from a cache or derelict station and bring it back
+     * to the client, or keep it and pay the penalty (MSR-32). Scales with the item and the guards.
+     */
+    RETRIEVAL("retrieval", true);
 
     /** The name shown in the bar and in the contract text. */
     public final String displayName;
