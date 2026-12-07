@@ -152,7 +152,7 @@ runs the checks and writes `MissionsRenewed.zip` in this folder. Mod id `mission
     drop-group rolls by tier (`EXTRA_DROPS`, raised in 0.8.0); reaching the field completes the lead, the loot is
     the game's own salvage screen. A scavenger fleet guards it (`EnemyFleets.scavengers`: scavenger faction,
     quality 0, no officers, a quarter of the tier's DP).
-  - `retrieval/` (1.2.0, MSR-32, a prototype waiting for the author's verdict). Data:
+  - `retrieval/` (1.2.0, MSR-32, released 2026-12-07 after the author approved the prototype). Data:
     `data/config/missions_renewed/retrieval.json` (`RetrievalTable`, merged across mods, loaded in onApplicationLoad,
     checked by the build): AI core worth (gamma 10k, beta 40k, alpha 300k, Omega 1.5M, the author's figures; AI cores
     have no list price in commodities.csv), item value per tier, max items, the item pool and the site pool.
