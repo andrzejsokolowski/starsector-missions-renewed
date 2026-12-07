@@ -13,7 +13,7 @@ import com.fs.starfarer.api.campaign.econ.CommoditySpecAPI;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.campaign.listeners.ExtraSalvageShownListener;
 import com.fs.starfarer.api.characters.PersonAPI;
-import com.fs.starfarer.api.impl.campaign.ids.Entities;
+import com.fs.starfarer.api.impl.campaign.procgen.SalvageEntityGenDataSpec;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.impl.campaign.procgen.themes.BaseThemeGenerator;
@@ -64,8 +64,11 @@ public class RetrievalContract extends ContractIntel implements ExtraSalvageShow
 
     private final MarketAPI origin;
     private final SectorEntityToken anchor;
-    /** Salvage entity id of the site: a cache or a derelict station. */
+    /** Salvage entity id of the site (retrieval.json's site pool). */
     private final String siteType;
+    /** What the client says about it: cache, probe, ship, mining, habitat, research, mothership. */
+    private final String siteKind;
+    private final String siteFaction;
     /** What the client wants back, in order: item key to count. */
     private final LinkedHashMap<String, Integer> items;
     private final int guards;
@@ -85,13 +88,16 @@ public class RetrievalContract extends ContractIntel implements ExtraSalvageShow
     private boolean retrieved;
 
     RetrievalContract(int tier, PersonAPI client, MarketAPI origin, SectorEntityToken anchor, String siteType,
-                      LinkedHashMap<String, Integer> items, int guards, String guardKey, int guardDeployment, long seed,
-                      int advance, int onSuccess, int penalty, int keepPenalty, float durationDays) {
+                      String siteKind, String siteFaction, LinkedHashMap<String, Integer> items, int guards,
+                      String guardKey, int guardDeployment, long seed, int advance, int onSuccess, int penalty,
+                      int keepPenalty, float durationDays) {
         super(tier, client, advance, onSuccess, penalty, durationDays);
         this.keepPenalty = keepPenalty;
         this.origin = origin;
         this.anchor = anchor;
         this.siteType = siteType;
+        this.siteKind = siteKind == null ? "cache" : siteKind;
+        this.siteFaction = siteFaction == null ? Factions.NEUTRAL : siteFaction;
         this.items = items;
         this.guards = guards;
         this.guardKey = guardKey;
@@ -220,16 +226,35 @@ public class RetrievalContract extends ContractIntel implements ExtraSalvageShow
 
     // ----- the site -----
 
-    /** "a small equipment cache", "a derelict research station". */
+    /** "a minor equipment cache", "a Domain-era mothership", "a derelict research station". */
     private String siteName() {
-        if (Entities.EQUIPMENT_CACHE_SMALL.equals(siteType)) return "a small equipment cache";
-        if (Entities.EQUIPMENT_CACHE.equals(siteType)) return "an equipment cache";
-        if (Entities.STATION_MINING.equals(siteType)) return "a derelict mining station";
-        return "a derelict research station";
+        switch (siteKind) {
+            case "probe": return "a Domain-era probe";
+            case "ship": return "a Domain-era survey ship";
+            case "mining": return "a derelict mining station";
+            case "habitat": return "an abandoned orbital habitat";
+            case "research": return "a derelict research station";
+            case "mothership": return "a Domain-era mothership";
+            default: break;
+        }
+        String name = null;
+        try {
+            name = Global.getSettings().getCustomEntitySpec(siteType).getNameInText();
+        } catch (RuntimeException ignored) {
+            // The entity's mod is gone: a plain name.
+        }
+        if (name == null || name.trim().isEmpty() || "null".equals(name)) name = "cache";
+        return Misc.getAOrAnFor(name) + " " + name;
     }
 
-    private boolean isStation() {
-        return Entities.STATION_MINING.equals(siteType) || Entities.STATION_RESEARCH.equals(siteType);
+    /**
+     * The site's own automated defenses, from its salvage data: "likely" or "certain", or null when it has none. Mods
+     * such as DEX can change them; the game decides when the player starts salvaging.
+     */
+    private String automatedDefenses() {
+        SalvageEntityGenDataSpec spec = RetrievalTable.salvageSpec(siteType);
+        if (spec == null || spec.getProbDefenders() <= 0f || spec.getMaxStr() <= 0f) return null;
+        return spec.getProbDefenders() >= 1f ? "certain" : "likely";
     }
 
     private String place() {
@@ -239,8 +264,7 @@ public class RetrievalContract extends ContractIntel implements ExtraSalvageShow
     @Override
     protected void onAccepted(TextPanelAPI text) {
         Random random = new Random(seed);
-        site = BaseThemeGenerator.addSalvageEntity(random, anchor.getContainingLocation(), siteType,
-                isStation() ? Factions.DERELICT : Factions.NEUTRAL);
+        site = BaseThemeGenerator.addSalvageEntity(random, anchor.getContainingLocation(), siteType, siteFaction);
         site.setDiscoverable(true);
         float angle = random.nextFloat() * 360f;
         float radius = anchor.getRadius() + 250f + random.nextFloat() * 250f;
@@ -342,19 +366,45 @@ public class RetrievalContract extends ContractIntel implements ExtraSalvageShow
 
     @Override
     public void addOfferText(TextPanelAPI text) {
-        String what = itemsPhrase();
-        if (!isStation()) {
-            text.addPara("\"I stashed " + what + " in a cache near " + place() + " before customs could ask about "
-                    + itOrThem() + ". I can't fly out there myself, not with the patrols watching me.\"");
-        } else if (Entities.STATION_MINING.equals(siteType)) {
-            text.addPara("\"Our mining station near " + place() + " was abandoned last cycle. The crew left in a hurry and "
-                    + "left " + what + " in the station's vault. I want " + itOrThem() + " back.\"");
-        } else if (hasOmegaCore()) {
-            text.addPara("\"One of our research stations near " + place() + " went dark. Its vault holds something that "
-                    + "should not exist. I will pay whatever it takes to have it back, and I will not discuss what it is.\"");
-        } else {
-            text.addPara("\"One of our research stations near " + place() + " went dark. Its vault still holds " + what
-                    + ", and I want " + itOrThem() + " back before someone else cracks it open.\"");
+        // An Omega core is never named by the client; the terms box names it.
+        String what = hasOmegaCore() ? "something that should not exist" : itemsPhrase();
+        String back = hasOmegaCore() ? "it" : itOrThem();
+        String near = " near " + place();
+        switch (siteKind) {
+            case "probe":
+                text.addPara("\"I hid " + what + " aboard an old Domain-era probe" + near + ". Nobody looks twice at those. "
+                        + "Then a patrol started looking twice at me.\"");
+                break;
+            case "ship":
+                text.addPara("\"My crew moved " + what + " onto a derelict survey ship" + near + " to wait out an "
+                        + "inspection. They never came back for " + back + ".\"");
+                break;
+            case "mining":
+                text.addPara("\"Our mining station" + near + " was abandoned last cycle. The crew left in a hurry and "
+                        + "left " + what + " in the station's vault. I want " + back + " back.\"");
+                break;
+            case "habitat":
+                text.addPara("\"The orbital habitat" + near + " was evacuated in a hurry. " + Misc.ucFirst(what)
+                        + " stayed behind in the administrator's vault.\"");
+                break;
+            case "research":
+                text.addPara("\"One of our research stations" + near + " went dark. Its vault still holds " + what
+                        + ", and I want " + back + " back before someone else cracks it open.\"");
+                break;
+            case "mothership":
+                text.addPara("\"There's a Domain-era mothership drifting" + near + ". My last crew got " + what
+                        + " aboard before its drones woke up. They didn't make it back.\"");
+                break;
+            default:
+                text.addPara("\"I stashed " + what + " in a cache" + near + " before customs could ask about " + back
+                        + ". I can't fly out there myself, not with the patrols watching me.\"");
+                break;
+        }
+        if (hasOmegaCore()) {
+            text.addPara("\"I will pay whatever it takes to have it back, and I will not discuss what it is.\"");
+        }
+        if (automatedDefenses() != null && !"mothership".equals(siteKind)) {
+            text.addPara("\"Its old automated defenses may still be awake.\"");
         }
         if (guards == GUARDS_SCAVENGERS) {
             text.addPara("\"Scavengers found the place. They're cutting at the hull, but they haven't got in yet.\"");
@@ -384,6 +434,8 @@ public class RetrievalContract extends ContractIntel implements ExtraSalvageShow
         } else {
             info.addPara("No guards reported", 0f);
         }
+        String defenses = automatedDefenses();
+        if (defenses != null) info.addPara("Automated defenses aboard: %s", 0f, Misc.getNegativeHighlightColor(), defenses);
         info.addPara("Bring %s back to %s at %s", 0f, h, itOrThem(), client.getNameString(), origin.getName());
         info.addPara("Deadline: %s days", 0f, h, "" + Math.round(durationDays));
         addTerms(info, 10f);

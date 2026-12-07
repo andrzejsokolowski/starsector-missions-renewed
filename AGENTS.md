@@ -152,19 +152,26 @@ runs the checks and writes `MissionsRenewed.zip` in this folder. Mod id `mission
     drop-group rolls by tier (`EXTRA_DROPS`, raised in 0.8.0); reaching the field completes the lead, the loot is
     the game's own salvage screen. A scavenger fleet guards it (`EnemyFleets.scavengers`: scavenger faction,
     quality 0, no officers, a quarter of the tier's DP).
-  - `retrieval/` (1.2.0, MSR-32, a prototype waiting for the author's verdict): `RetrievalContract` puts a salvage site near a
-    planet on signing (`BaseThemeGenerator.addSalvageEntity`: small equipment cache tiers 0-1, equipment cache 2,
-    `Entities.STATION_MINING` 3-4, `Entities.STATION_RESEARCH` 5-7; these constants are the vanilla derelict
-    stations) with the client's items as extra salvage (`BaseSalvageSpecial.addExtraSalvage`) and a few extra drop
-    rolls from tier 4. Items: gamma, beta, 2 beta, alpha, 2 alpha, colony item, colony item + alpha, 2 colony items
-    + alpha or (15 percent) an Omega core at 1.5x pay. The contract is an `ExtraSalvageShownListener`: the game
-    reports when the loot screen shows the items, then `retrieved` is set (backup: the site left the map). From then
-    the client's board lists "Hand over ..." (`bar/RetrievalHandOverBarEvent`); docking hands nothing over, so
-    keeping stays a choice. Penalties: never retrieved = advance + 40 percent of the pay; retrieved and kept (intel
-    button or deadline) = advance + the items' worth (`RetrievalContracts.worth`: AI cores have no list price, so
-    gamma 20k, beta 60k, alpha 200k, Omega 2M are Claude's figures; colony items use their base price). Tiers 0-1
-    use the client's own system when it can hold a contract; guards by tier from none to an anonymous
-    `pickEnemy` fleet at 60-110 percent of the tier's DP.
+  - `retrieval/` (1.2.0, MSR-32, a prototype waiting for the author's verdict). Data:
+    `data/config/missions_renewed/retrieval.json` (`RetrievalTable`, merged across mods, loaded in onApplicationLoad,
+    checked by the build): AI core worth (gamma 10k, beta 40k, alpha 300k, Omega 1.5M, the author's figures; AI cores
+    have no list price in commodities.csv), item value per tier, max items, the item pool and the site pool.
+    `RetrievalContract` puts the drawn site near a planet on signing (`BaseThemeGenerator.addSalvageEntity`; vanilla
+    caches, Domain-era probe, survey ship and mothership, the derelict mining/research stations and orbital habitat,
+    whose `Entities.STATION_*` constants end in `_remnant`). The site keeps its own salvage and its own automated
+    defenses (shown as likely/certain from its salvage spec; DEX makes them stronger). The client's items go in as
+    extra salvage (`BaseSalvageSpecial.addExtraSalvage`), plus a few extra drop rolls from tier 4. Items: a main piece
+    worth at least min(25 percent of the rolled value, 200k) first, then random fill up to maxItems; other mods' colony
+    items share 15 percent of a colony entry's weight (base game items told apart by id, because Animated Items
+    re-registers them); tier 7 is an Omega core alone 15 percent of the time at 1.5x pay. No modded sites ship: every
+    salvage site in the author's mod list belongs to its mod's own story or setup (Ship Mastery concealed stations,
+    Jaydee's siphon station, Trails' strange station, Unthemed Weapons caches; RAT relics are not salvage at all).
+    The contract is an `ExtraSalvageShownListener`: the game reports when the loot screen shows the items, then
+    `retrieved` is set (backup: the site left the map). From then the client's board lists "Hand over ..."
+    (`bar/RetrievalHandOverBarEvent`); docking hands nothing over, so keeping stays a choice. Penalties: never
+    retrieved = advance + 40 percent of the pay; retrieved and kept (intel button or deadline) = advance + the
+    items' worth. Tiers 0-1 use the client's own system when it can hold a contract; guards by tier from none to an
+    anonymous `pickEnemy` fleet at 60-110 percent of the tier's DP.
   - `MissionFamily.minTier` + `Contracts.canOffer(family, market, tier)`: the bar rolls the tier first, then the
     types offered at it. Test mode greys out tiers below a type's minimum.
 - Completed contracts offer the client as a potential contact (`ContactIntel.addPotentialContact`).

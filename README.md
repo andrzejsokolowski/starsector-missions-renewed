@@ -62,10 +62,13 @@ Requires LunaLib.
   never targets.
 - **Salvage lead**: pay for the location of a debris field. Its loot grows with the tier, with colony items,
   AI cores and blueprints at high tiers. A few battered scavenger ships are already there.
-- **Retrieval**: salvage the client's items from a cache or a derelict station and bring them back: AI cores
-  at low tiers, colony items from tier 5, rarely an Omega core at tier 7. Higher tiers send you further, to
-  bigger sites with more loot of their own, and with stronger guards. Hand the items over at the client's
-  mission board for the pay, or keep them and pay the penalty.
+- **Retrieval**: salvage the client's items from a site and bring them back. The site is drawn at random by
+  tier: caches, Domain-era probes and survey ships, mining stations, orbital habitats, research stations and
+  Domain-era motherships, each with its own salvage on top, and some with their own automated defenses. The
+  items are a random mix by tier: gamma and beta cores low, alpha cores at tiers 3 and 4, colony items (other
+  mods' too) from tier 5, rarely an Omega core at tier 7. Higher tiers send you further, with stronger guards.
+  Hand the items over at the client's mission board for the pay, or keep them and pay their worth as the
+  penalty. Sites, items and AI core worth are in data/config/missions_renewed/retrieval.json.
 - Clients you satisfy may offer to become contacts, more often at higher tiers.
 
 ## Tiers

@@ -9,6 +9,7 @@ import missionsrenewed.bar.MissionBoardBarEvent;
 import missionsrenewed.missions.combat.EnemyGroups;
 import missionsrenewed.missions.delivery.DeliveryListener;
 import missionsrenewed.missions.marines.RaidListener;
+import missionsrenewed.missions.retrieval.RetrievalTable;
 import missionsrenewed.tiers.TierTable;
 
 public class MissionsRenewedModPlugin extends BaseModPlugin {
@@ -20,6 +21,7 @@ public class MissionsRenewedModPlugin extends BaseModPlugin {
     public void onApplicationLoad() throws Exception {
         TierTable.load();
         EnemyGroups.load();
+        RetrievalTable.load();
     }
 
     @Override

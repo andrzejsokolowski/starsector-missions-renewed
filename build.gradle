@@ -165,6 +165,30 @@ tasks.register('checkReleaseFiles') {
             }
         }
 
+        // Retrieval (MSR-32): worth for every AI core named, 8 tiers of [min, max] item value and max items, every
+        // pool entry with sane tiers, and every vanilla site an entity the base game has in its salvage data.
+        def retrievalText = file('data/config/missions_renewed/retrieval.json').getText('UTF-8').readLines()
+                .collect { it.replaceFirst(/#.*$/, '') }.join('\n')
+        def retrieval = new groovy.json.JsonSlurper().parseText(retrievalText)
+        if (retrieval.itemValue?.size() != 8 || retrieval.itemValue.any { !(it instanceof List) || it.size() != 2 || it[0] > it[1] }) {
+            problems << 'retrieval.json: itemValue must list 8 tiers of [min, max]'
+        }
+        if (retrieval.maxItems?.size() != 8) problems << 'retrieval.json: maxItems must list 8 tiers'
+        retrieval.items.each { e ->
+            if (!(e.minTier instanceof Integer) || !(e.maxTier instanceof Integer) || e.minTier > e.maxTier) problems << "retrieval.json item ${e}: bad tiers"
+            if (e.commodity && !e.mod && !retrieval.worth?.containsKey(e.commodity) && e.worth == null) problems << "retrieval.json: no worth for ${e.commodity}"
+        }
+        def salvageCsv = new File(core, 'data/campaign/procgen/salvage_entity_gen_data.csv')
+        def vanillaSites = salvageCsv.isFile() ? salvageCsv.readLines('UTF-8').collect { it.split(',', 2)[0].trim() } as Set : null
+        retrieval.sites.each { s ->
+            if (!(s.minTier instanceof Integer) || !(s.maxTier instanceof Integer) || s.minTier > s.maxTier) problems << "retrieval.json site ${s.id}: bad tiers"
+            if (!['cache', 'probe', 'ship', 'mining', 'habitat', 'research', 'mothership'].contains(s.kind)) problems << "retrieval.json site ${s.id}: unknown kind ${s.kind}"
+            if (vanillaSites != null && !s.mod && !vanillaSites.contains(s.id)) problems << "retrieval.json site ${s.id} is not in the game's salvage data"
+        }
+        (0..7).each { t ->
+            if (!retrieval.sites.any { !it.mod && it.minTier <= t && t <= it.maxTier }) problems << "retrieval.json: no vanilla site for tier ${t}"
+        }
+
         // Enemy groups: every group names a faction and tiers, hand-built ones list variants that exist
         // in the base game (modded groups are generated from their faction).
         def groupText = file('data/config/missions_renewed/enemy_fleets.json').getText('UTF-8').readLines()

@@ -9,6 +9,7 @@ import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Commodities;
 import com.fs.starfarer.api.impl.campaign.ids.Entities;
+import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.ids.Ranks;
 import com.fs.starfarer.api.util.WeightedRandomPicker;
 import missionsrenewed.Settings;
@@ -17,22 +18,23 @@ import missionsrenewed.missions.Places;
 import missionsrenewed.missions.combat.EnemyFleets;
 import missionsrenewed.tiers.Tier;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 /**
- * Builds retrieval contracts (MSR-32). By tier: the items (author, 2026-12-07: beta cores at tiers 1 and 2, alpha
- * cores at 3 and 4, colony items at 5, rarely an Omega core at 7), the site holding them, where it is and who guards it.
+ * Builds retrieval contracts (MSR-32). Per tier: a site drawn from retrieval.json's site pool, a random mix of items
+ * from its item pool worth the tier's itemValue (author, 2026-12-07: beta cores low, alpha cores at 3 and 4, colony
+ * items at 5, rarely an Omega core at 7), where the site is and who guards it.
  */
 public final class RetrievalContracts {
 
-    /** Chance that a tier 7 retrieval is an Omega core, paid OMEGA_PAY times the tier's reward. */
-    private static final float OMEGA_CHANCE = 0.15f;
-    private static final float OMEGA_PAY = 1.5f;
-    /** Advance on signing and the penalty on top of it, as shares of the pay. */
+    /** Advance on signing and the failure penalty on top of it, as shares of the pay. */
     private static final float ADVANCE_SHARE = 0.10f, PENALTY_SHARE = 0.40f;
-    /** The pay is at least this many times the colony items' base value. */
-    private static final float MIN_PAY_PER_ITEM_VALUE = 1.2f;
+    /** The item draw stops once less than this share of the rolled worth is left. */
+    private static final float CLOSE_ENOUGH = 0.15f;
 
     private RetrievalContracts() {}
 
@@ -42,13 +44,17 @@ public final class RetrievalContracts {
         if (system == null) return null;
         SectorEntityToken anchor = pickQuietPlanet(system, random);
         if (anchor == null) return null;
+        RetrievalTable.SiteEntry site = pickSite(level, random);
 
         float pay = tier.rollReward(random) * Settings.rewardMult() * Settings.payMult(MissionFamily.RETRIEVAL);
         LinkedHashMap<String, Integer> items = new LinkedHashMap<>();
-        float itemValue = pickItems(level, pay, items, random);
+        if (level >= 7 && random.nextFloat() < RetrievalTable.omegaChance() && commodityExists(Commodities.OMEGA_CORE)) {
+            items.put(RetrievalContract.COMMODITY + Commodities.OMEGA_CORE, 1);
+            pay *= RetrievalTable.omegaPayMult();
+        } else {
+            pickItems(level, items, random);
+        }
         if (items.isEmpty()) return null;
-        if (items.containsKey(RetrievalContract.COMMODITY + Commodities.OMEGA_CORE)) pay *= OMEGA_PAY;
-        pay = Math.max(pay, itemValue * MIN_PAY_PER_ITEM_VALUE);
 
         int total = Places.roundTo(pay, 500);
         int advance = Places.roundTo(total * ADVANCE_SHARE, 500);
@@ -96,47 +102,118 @@ public final class RetrievalContracts {
         PersonAPI client = origin.getFaction().createRandomPerson(random);
         client.setRankId(Ranks.CITIZEN);
         client.setPostId(level >= 5 ? Ranks.POST_SCIENTIST : level >= 3 ? Ranks.POST_SPACER : Ranks.POST_SMUGGLER);
-        return new RetrievalContract(level, client, origin, anchor, siteType(level), items, guards, guardKey, guardDeployment,
-                random.nextLong(), advance, total - advance, penalty, keepPenalty, Math.max(60f, days));
+        return new RetrievalContract(level, client, origin, anchor, site.id, site.kind, site.faction, items, guards,
+                guardKey, guardDeployment, random.nextLong(), advance, total - advance, penalty, keepPenalty,
+                Math.max(60f, days));
+    }
+
+    /** A site from the pool for this tier; a minor equipment cache when the pool has none that exists. */
+    private static RetrievalTable.SiteEntry pickSite(int level, Random random) {
+        WeightedRandomPicker<RetrievalTable.SiteEntry> picker = new WeightedRandomPicker<>(random);
+        for (RetrievalTable.SiteEntry entry : RetrievalTable.sites()) {
+            if (entry.usableAt(level)) picker.add(entry, entry.weight);
+        }
+        RetrievalTable.SiteEntry picked = picker.pick();
+        if (picked != null) return picked;
+        return new RetrievalTable.SiteEntry(Entities.EQUIPMENT_CACHE_SMALL, "cache", Factions.NEUTRAL, 0, 7, 1f, null);
+    }
+
+    /** One drawable item: its key, its worth and its share of the pool's weight. */
+    private static final class Candidate {
+        final String key;
+        final float worth;
+        final float weight;
+
+        Candidate(String key, float worth, float weight) {
+            this.key = key;
+            this.worth = worth;
+            this.weight = weight;
+        }
+    }
+
+    /** Every item the pool offers at this tier, with its worth. A colony item entry shares its weight among the items. */
+    private static List<Candidate> candidates(int level) {
+        List<Candidate> result = new ArrayList<>();
+        for (RetrievalTable.ItemEntry entry : RetrievalTable.items()) {
+            if (!entry.usableAt(level)) continue;
+            if ("commodity".equals(entry.type)) {
+                if (!commodityExists(entry.id)) continue;
+                float value = entry.worth >= 0f ? entry.worth : RetrievalTable.commodityWorth(entry.id);
+                if (value > 0f) result.add(new Candidate(RetrievalContract.COMMODITY + entry.id, value, entry.weight));
+            } else if ("special".equals(entry.type)) {
+                float value = entry.worth >= 0f ? entry.worth : RetrievalTable.specialWorth(entry.id);
+                if (value > 0f) result.add(new Candidate(RetrievalContract.SPECIAL + entry.id, value, entry.weight));
+            } else {
+                List<SpecialItemSpecAPI> vanilla = new ArrayList<>();
+                List<SpecialItemSpecAPI> modded = new ArrayList<>();
+                for (SpecialItemSpecAPI spec : Global.getSettings().getAllSpecialItemSpecs()) {
+                    if (!spec.hasTag("colony_item") || spec.hasTag("no_drop") || spec.getBasePrice() <= 0f) continue;
+                    (VANILLA_COLONY_ITEMS.contains(spec.getId()) ? vanilla : modded).add(spec);
+                }
+                // Other mods' colony items share moddedColonyShare of the entry's weight, so a big mod list does not
+                // crowd out the game's own (16 modded against 14 in the author's mod list, most of them pricier).
+                float share = vanilla.isEmpty() ? 1f : modded.isEmpty() ? 0f : RetrievalTable.moddedColonyShare();
+                addColony(result, vanilla, entry.weight * (1f - share));
+                addColony(result, modded, entry.weight * share);
+            }
+        }
+        return result;
     }
 
     /**
-     * What the items are worth for the "kept" penalty. AI cores have no list price in commodities.csv, so they use
-     * Claude's own figures (MSR-32 prototype, to tune): gamma 20,000, beta 60,000, alpha 200,000, Omega 2,000,000.
-     * Colony items use their base price.
+     * The base game's colony items. Told apart by id, not by SpecialItemSpecAPI.getSourceMod: a mod that re-registers
+     * them (Animated Items does, for its icons) would make them look modded.
      */
-    private static float worth(LinkedHashMap<String, Integer> items) {
-        float total = 0f;
-        for (java.util.Map.Entry<String, Integer> item : items.entrySet()) {
-            String key = item.getKey();
-            float each;
-            if (key.startsWith(RetrievalContract.SPECIAL)) {
-                SpecialItemSpecAPI spec = null;
-                try {
-                    spec = Global.getSettings().getSpecialItemSpec(key.substring(RetrievalContract.SPECIAL.length()));
-                } catch (RuntimeException ignored) {
-                    // The item's mod is gone: worth nothing.
-                }
-                each = spec == null ? 0f : spec.getBasePrice();
-            } else {
-                String id = key.substring(RetrievalContract.COMMODITY.length());
-                if (Commodities.GAMMA_CORE.equals(id)) each = 20000f;
-                else if (Commodities.BETA_CORE.equals(id)) each = 60000f;
-                else if (Commodities.ALPHA_CORE.equals(id)) each = 200000f;
-                else if (Commodities.OMEGA_CORE.equals(id)) each = 2000000f;
-                else each = 0f;
-            }
-            total += each * item.getValue();
+    private static final java.util.Set<String> VANILLA_COLONY_ITEMS = new java.util.HashSet<>(java.util.Arrays.asList(
+            "corrupted_nanoforge", "pristine_nanoforge", "synchrotron", "orbital_fusion_lamp", "coronal_portal",
+            "mantle_bore", "catalytic_core", "soil_nanites", "biofactory_embryo", "fullerene_spool", "plasma_dynamo",
+            "cryoarithmetic_engine", "drone_replicator", "dealmaker_holosuite"));
+
+    /** Adds the items with weight shared evenly, in id order so a seeded board draws the same items. */
+    private static void addColony(List<Candidate> result, List<SpecialItemSpecAPI> specs, float weight) {
+        if (specs.isEmpty() || weight <= 0f) return;
+        specs.sort((a, b) -> a.getId().compareTo(b.getId()));
+        for (SpecialItemSpecAPI spec : specs) {
+            result.add(new Candidate(RetrievalContract.SPECIAL + spec.getId(), spec.getBasePrice(), weight / specs.size()));
         }
-        return total;
     }
 
-    /** A small equipment cache, an equipment cache, a derelict mining station, a derelict research station. */
-    private static String siteType(int level) {
-        if (level <= 1) return Entities.EQUIPMENT_CACHE_SMALL;
-        if (level == 2) return Entities.EQUIPMENT_CACHE;
-        if (level <= 4) return Entities.STATION_MINING;
-        return Entities.STATION_RESEARCH;
+    /**
+     * A random mix worth about the tier's itemValue roll: items are drawn by weight among those that still fit what is
+     * left, up to maxItems, until less than CLOSE_ENOUGH of the roll is left. AI cores can repeat; a colony item is
+     * drawn at most once. When nothing fits at all, the cheapest item of the tier.
+     */
+    private static void pickItems(int level, LinkedHashMap<String, Integer> items, Random random) {
+        List<Candidate> pool = candidates(level);
+        if (pool.isEmpty()) return;
+        float[] range = RetrievalTable.itemValue(level);
+        float budget = range[0] + (range[1] - range[0]) * random.nextFloat();
+        float left = budget;
+        int max = RetrievalTable.maxItems(level);
+        float mainFloor = Math.min(budget * RetrievalTable.mainItemShare(), RetrievalTable.mainItemFloorCap());
+        for (int count = 0; count < max && left > budget * CLOSE_ENOUGH; count++) {
+            WeightedRandomPicker<Candidate> picker = new WeightedRandomPicker<>(random);
+            WeightedRandomPicker<Candidate> main = new WeightedRandomPicker<>(random);
+            for (Candidate candidate : pool) {
+                if (candidate.worth > left) continue;
+                if (candidate.key.startsWith(RetrievalContract.SPECIAL) && items.containsKey(candidate.key)) continue;
+                picker.add(candidate, candidate.weight);
+                if (candidate.worth >= mainFloor) main.add(candidate, candidate.weight);
+            }
+            // The first draw is the main piece (an alpha core at tier 3, a nanoforge at tier 5) when one fits.
+            Candidate picked = count == 0 && !main.isEmpty() ? main.pick() : picker.pick();
+            if (picked == null) break;
+            Integer had = items.get(picked.key);
+            items.put(picked.key, had == null ? 1 : had + 1);
+            left -= picked.worth;
+        }
+        if (items.isEmpty()) {
+            Candidate cheapest = pool.get(0);
+            for (Candidate candidate : pool) {
+                if (candidate.worth < cheapest.worth) cheapest = candidate;
+            }
+            items.put(cheapest.key, 1);
+        }
     }
 
     /**
@@ -168,50 +245,17 @@ public final class RetrievalContracts {
         return Places.pickPlanet(system, random);
     }
 
-    /**
-     * Fills items for the tier and returns the base value of the colony items in it (AI cores have no list price).
-     * Tier 0 a gamma core, 1 a beta core, 2 two beta cores, 3 an alpha core, 4 two alpha cores, 5 one colony item,
-     * 6 one colony item and an alpha core, 7 two colony items and an alpha core, or (OMEGA_CHANCE) an Omega core.
-     */
-    private static float pickItems(int level, float pay, LinkedHashMap<String, Integer> items, Random random) {
-        String c = RetrievalContract.COMMODITY;
-        switch (level) {
-            case 0: items.put(c + Commodities.GAMMA_CORE, 1); return 0f;
-            case 1: items.put(c + Commodities.BETA_CORE, 1); return 0f;
-            case 2: items.put(c + Commodities.BETA_CORE, 2); return 0f;
-            case 3: items.put(c + Commodities.ALPHA_CORE, 1); return 0f;
-            case 4: items.put(c + Commodities.ALPHA_CORE, 2); return 0f;
-            default: break;
+    /** What the items are worth for the "kept" penalty: the worth table for commodities, base price for specials. */
+    static float worth(Map<String, Integer> items) {
+        float total = 0f;
+        for (Map.Entry<String, Integer> item : items.entrySet()) {
+            String key = item.getKey();
+            float each = key.startsWith(RetrievalContract.SPECIAL)
+                    ? RetrievalTable.specialWorth(key.substring(RetrievalContract.SPECIAL.length()))
+                    : RetrievalTable.commodityWorth(key.substring(RetrievalContract.COMMODITY.length()));
+            total += each * item.getValue();
         }
-        if (level >= 7 && random.nextFloat() < OMEGA_CHANCE && commodityExists(Commodities.OMEGA_CORE)) {
-            items.put(c + Commodities.OMEGA_CORE, 1);
-            return 0f;
-        }
-        int colonyItems = level >= 7 ? 2 : 1;
-        float value = 0f;
-        for (int i = 0; i < colonyItems; i++) {
-            // Tier 5 keeps to items worth up to 60 percent of the pay; higher tiers take any.
-            SpecialItemSpecAPI item = pickColonyItem(level == 5 ? pay * 0.6f : Float.MAX_VALUE, items, random);
-            if (item == null) break;
-            items.put(RetrievalContract.SPECIAL + item.getId(), 1);
-            value += item.getBasePrice();
-        }
-        if (level >= 6 || items.isEmpty()) {
-            Integer had = items.get(c + Commodities.ALPHA_CORE);
-            items.put(c + Commodities.ALPHA_CORE, (had == null ? 0 : had) + (items.isEmpty() ? level - 3 : 1));
-        }
-        return value;
-    }
-
-    /** A colony item (any mod's) worth up to maxValue that is not in items yet, or null. */
-    private static SpecialItemSpecAPI pickColonyItem(float maxValue, LinkedHashMap<String, Integer> items, Random random) {
-        WeightedRandomPicker<SpecialItemSpecAPI> picker = new WeightedRandomPicker<>(random);
-        for (SpecialItemSpecAPI spec : Global.getSettings().getAllSpecialItemSpecs()) {
-            if (!spec.hasTag("colony_item") || spec.getBasePrice() <= 0f || spec.getBasePrice() > maxValue) continue;
-            if (items.containsKey(RetrievalContract.SPECIAL + spec.getId())) continue;
-            picker.add(spec);
-        }
-        return picker.pick();
+        return total;
     }
 
     private static boolean commodityExists(String id) {

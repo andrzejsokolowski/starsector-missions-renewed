@@ -1,0 +1,73 @@
+{
+	# Retrieval contracts (MSR-32). Merged across mods: another mod can add items or sites to the lists.
+	#
+	# worth: what one AI core (or any commodity named in items) is worth to the client, in credits. Colony items
+	#   use their base price from special_items.csv unless an item entry gives "worth". The "salvaged but kept"
+	#   penalty is the advance plus the worth of everything asked for.
+	"worth": { "gamma_core": 10000, "beta_core": 40000, "alpha_core": 300000, "omega_core": 1500000 },
+
+	# itemValue: per tier 0 to 7, [min, max] credits of worth the client asks back. The items are drawn at random
+	#   from the pool below until the rolled value is spent, at most maxItems of them. The first item drawn is a main
+	#   piece worth at least mainItemShare of the roll (but never asked to be worth more than mainItemFloorCap), when
+	#   the pool has one that fits: an alpha core at tier 3, a nanoforge or a synchrotron higher up.
+	"itemValue": [
+		[10000, 20000],
+		[40000, 90000],
+		[80000, 160000],
+		[300000, 450000],
+		[350000, 750000],
+		[450000, 1000000],
+		[700000, 1500000],
+		[1200000, 2500000]
+	],
+	"maxItems": [2, 3, 3, 3, 4, 4, 4, 5],
+	"mainItemShare": 0.25,
+	"mainItemFloorCap": 200000,
+
+	# moddedColonyShare: other mods' colony items (anything not in the base game's 14) share this part of a
+	#   colonyItems entry's weight, the base game's items the rest.
+	"moddedColonyShare": 0.15,
+
+	# A tier 7 contract asks for one Omega core instead, this often, and pays omegaPayMult times the tier's reward.
+	"omegaChance": 0.15,
+	"omegaPayMult": 1.5,
+
+	# items: the pool. Each entry is one of
+	#   { "commodity": "<id>", ... }        an AI core or any other commodity (needs a worth above)
+	#   { "special": "<id>", "worth": n, ... } one special item
+	#   { "colonyItems": true, ... }        every colony item of every loaded mod (tag colony_item, not no_drop),
+	#                                       the entry's weight shared among them
+	# with minTier, maxTier, weight, and optionally "mod": "<mod id>" (the entry is used only when that mod is on).
+	"items": [
+		{ "commodity": "gamma_core", "minTier": 0, "maxTier": 0, "weight": 10 },
+		{ "commodity": "gamma_core", "minTier": 1, "maxTier": 1, "weight": 3 },
+		{ "commodity": "beta_core", "minTier": 1, "maxTier": 2, "weight": 10 },
+		{ "commodity": "beta_core", "minTier": 3, "maxTier": 4, "weight": 4 },
+		{ "commodity": "alpha_core", "minTier": 3, "maxTier": 4, "weight": 10 },
+		{ "commodity": "alpha_core", "minTier": 5, "maxTier": 7, "weight": 6 },
+		{ "colonyItems": true, "minTier": 2, "maxTier": 4, "weight": 3 },
+		{ "colonyItems": true, "minTier": 5, "maxTier": 7, "weight": 20 }
+	],
+
+	# sites: where the items are. id is a salvage entity (salvage_entity_gen_data.csv and custom_entities.json);
+	#   the site keeps that entity's own salvage, and its automated defenses when it has them. kind picks what the
+	#   client says: cache, probe, ship, mining, habitat, research, mothership. faction is the entity's faction.
+	#   Entries with "mod" are used only when that mod is on; entries whose entity does not exist are skipped.
+	"sites": [
+		{ "id": "supply_cache_small",       "kind": "cache",      "faction": "neutral",  "minTier": 0, "maxTier": 1, "weight": 4 },
+		{ "id": "equipment_cache_small",    "kind": "cache",      "faction": "neutral",  "minTier": 0, "maxTier": 2, "weight": 8 },
+		{ "id": "weapons_cache_small_low",  "kind": "cache",      "faction": "neutral",  "minTier": 0, "maxTier": 1, "weight": 4 },
+		{ "id": "weapons_cache_small",      "kind": "cache",      "faction": "neutral",  "minTier": 1, "maxTier": 2, "weight": 4 },
+		{ "id": "derelict_probe",           "kind": "probe",      "faction": "derelict", "minTier": 1, "maxTier": 3, "weight": 8 },
+		{ "id": "supply_cache",             "kind": "cache",      "faction": "neutral",  "minTier": 1, "maxTier": 3, "weight": 4 },
+		{ "id": "equipment_cache",          "kind": "cache",      "faction": "neutral",  "minTier": 2, "maxTier": 3, "weight": 6 },
+		{ "id": "weapons_cache",            "kind": "cache",      "faction": "neutral",  "minTier": 2, "maxTier": 4, "weight": 5 },
+		{ "id": "weapons_cache_high",       "kind": "cache",      "faction": "neutral",  "minTier": 3, "maxTier": 5, "weight": 4 },
+		{ "id": "derelict_survey_ship",     "kind": "ship",       "faction": "derelict", "minTier": 3, "maxTier": 5, "weight": 8 },
+		{ "id": "station_mining_remnant",   "kind": "mining",     "faction": "derelict", "minTier": 3, "maxTier": 5, "weight": 8 },
+		{ "id": "orbital_habitat_remnant",  "kind": "habitat",    "faction": "derelict", "minTier": 3, "maxTier": 5, "weight": 6 },
+		{ "id": "station_research_remnant", "kind": "research",   "faction": "derelict", "minTier": 5, "maxTier": 7, "weight": 10 },
+		{ "id": "weapons_cache_remnant",    "kind": "cache",      "faction": "neutral",  "minTier": 5, "maxTier": 7, "weight": 3 },
+		{ "id": "derelict_mothership",      "kind": "mothership", "faction": "derelict", "minTier": 6, "maxTier": 7, "weight": 6 }
+	]
+}

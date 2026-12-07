@@ -1,5 +1,7 @@
 Version 1.2.0 (2026-12-07)
-- New job type: retrieval. Salvage the client's items from a cache or a derelict station and bring them back for the pay, or keep them and pay the penalty. AI cores at low tiers, colony items from tier 5, rarely an Omega core at tier 7. Higher tiers send you further, to bigger sites with more loot of their own and stronger guards.
+- New job type: retrieval. Salvage the client's items from a site and bring them back for the pay, or keep them and pay their worth as the penalty.
+- Sites are drawn at random by tier: caches, Domain-era probes and survey ships, mining stations, orbital habitats, research stations and Domain-era motherships. Each keeps its own salvage, and some have their own automated defenses. Higher tiers send you further, with stronger guards.
+- The items are a random mix by tier: gamma and beta cores low, alpha cores at tiers 3 and 4, colony items from tier 5 (other mods' colony items too, now and then), rarely an Omega core at tier 7.
 - Hand retrieved items over at the client's mission board. Docking alone never hands them over.
 - LunaLib: Retrieval switch and Retrieval pay multiplier.
 
