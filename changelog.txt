@@ -1,3 +1,6 @@
+Version 1.2.1 (2026-12-10)
+- Now lists Starsector 0.98.5a-RC10 as its game version.
+
 Version 1.2.0 (2026-12-07)
 - New job type: retrieval. Salvage the client's items from a site and bring them back for the pay, or keep them and pay their worth as the penalty.
 - Sites are drawn at random by tier: caches, Domain-era probes and survey ships, mining stations, orbital habitats, research stations and Domain-era motherships. Each keeps its own salvage, and some have their own automated defenses. Higher tiers send you further, with stronger guards.
