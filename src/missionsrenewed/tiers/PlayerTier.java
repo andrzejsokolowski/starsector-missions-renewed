@@ -87,16 +87,28 @@ public final class PlayerTier {
         return Math.max(0f, Math.min(1f, (value - mins[0]) / span));
     }
 
+    /** Each tier further from the player's keeps this share of the pull (1.4.1). */
+    private static final float PULL_FALLOFF = 0.25f;
+
     /**
-     * How much more likely a tier is for a player at playerTier. lean 1 doubles the matching tier and
-     * multiplies its neighbours by 1.5. Tiers further away keep their base weight, so every tier stays
-     * possible.
+     * The pull toward the player's own tier for the LunaLib "Focus on your tier" setting, 0 to 10: 0.4 x focus squared.
+     * The default 7 gives about 20 (author, 2026-12-12: "more aggressive near-player level scaling by default").
      */
-    public static float leanMult(int tierLevel, int playerTier, float lean) {
-        if (playerTier < 0 || lean <= 0f) return 1f;
+    public static float pull(int focus) {
+        int f = Math.max(0, Math.min(10, focus));
+        return 0.4f * f * f;
+    }
+
+    /**
+     * How much more likely a tier is for a player at playerTier: 1 + pull x 0.25 ^ distance. At the default pull
+     * (about 20) and all 8 tiers open, a player at tier 3 gets about half the contracts at tier 3 and four in five
+     * within one tier; at tier 0 about 60 percent at tier 0. Every tier keeps at least its base weight, so every tier
+     * in range stays possible. Before 1.4.1: 1 + lean at the player's tier, 1 + lean/2 next to it (lean 1 by default),
+     * which gave only 20 percent at the player's tier.
+     */
+    public static float leanMult(int tierLevel, int playerTier, float pull) {
+        if (playerTier < 0 || pull <= 0f) return 1f;
         int distance = Math.abs(tierLevel - playerTier);
-        if (distance == 0) return 1f + lean;
-        if (distance == 1) return 1f + lean / 2f;
-        return 1f;
+        return 1f + pull * (float) Math.pow(PULL_FALLOFF, distance);
     }
 }

@@ -58,13 +58,13 @@ public final class TierTable {
 
     /**
      * A tier by weight, leaning toward playerTier (see PlayerTier.leanMult), or null when
-     * no tier lies in [minTier, maxTier]. A playerTier of -1 or a lean of 0 gives the plain weights.
+     * no tier lies in [minTier, maxTier]. A playerTier of -1 or a pull of 0 gives the plain weights.
      */
-    public static Tier pick(Random random, int playerTier, float lean, int minTier, int maxTier) {
+    public static Tier pick(Random random, int playerTier, float pull, int minTier, int maxTier) {
         WeightedRandomPicker<Tier> picker = new WeightedRandomPicker<>(random);
         for (Tier tier : tiers) {
             if (tier.level < minTier || tier.level > maxTier) continue;
-            picker.add(tier, tier.weight * PlayerTier.leanMult(tier.level, playerTier, lean));
+            picker.add(tier, tier.weight * PlayerTier.leanMult(tier.level, playerTier, pull));
         }
         return picker.isEmpty() ? null : picker.pick();
     }

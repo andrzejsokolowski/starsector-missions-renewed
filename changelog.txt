@@ -1,3 +1,7 @@
+Version 1.4.1 (2026-12-12)
+- Boards now lean much harder toward the tier that fits you: about half of all contracts are at your tier and about 4 in 5 within one tier of it (before: about 1 in 5 at your tier).
+- LunaLib: "Lean toward your strength" is replaced by "Focus on your tier" (0 to 10, default 7). 0 still makes the tier roll fully random.
+
 Version 1.4.0 (2026-12-12)
 - New job type: assist. Fight alongside a fleet of the client's faction: join it to attack an enemy fleet, or stand with it while an enemy fleet attacks. Mostly in the system you are in. If the client's fleet is destroyed while the enemy still stands, the contract fails.
 - Combat, defense, salvage leads, retrievals and famous ship derelicts (tiers 0 to 2) often happen in the system you are in: 70 percent of the time at tiers 0 and 1, 50 at tiers 2 and 3, 35 at tiers 4 and 5, 25 at tiers 6 and 7.

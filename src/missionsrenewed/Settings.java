@@ -14,9 +14,13 @@ public final class Settings {
         return integer("mr_barChance", 50) / 100f;
     }
 
-    /** How strongly the tier roll leans toward the player's own tier: 0 is fully random, 1 doubles the match. */
-    public static float playerLean() {
-        return integer("mr_playerLean", 100) / 100f;
+    /**
+     * How strongly the tier roll pulls toward the player's own tier (PlayerTier.pull of the LunaLib "Focus on your tier"
+     * setting, 0 to 10, default 7). A new key in 1.4.1, so the steeper default reaches players who had saved the old
+     * "Lean toward your strength" (mr_playerLean).
+     */
+    public static float tierPull() {
+        return missionsrenewed.tiers.PlayerTier.pull(integer("mr_tierFocus", 7));
     }
 
     /** Weights of fleet DP, colony income and credits in the player's tier (PlayerTier). */

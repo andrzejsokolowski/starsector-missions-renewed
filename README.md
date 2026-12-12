@@ -126,7 +126,9 @@ the table says.
 ## Settings (LunaLib)
 
 - Chance of a mission board per bar.
-- Lean toward your strength: 0 makes the tier roll fully random.
+- Focus on your tier: how strongly boards favour the tier that fits you and the tiers next to it. The default
+  (7) puts about half of all contracts at your tier and about 4 in 5 within one tier of it; 0 makes the tier roll
+  fully random.
 - Your strength: how much fleet DP, colony income and credits each count toward the tier that fits you.
 - Lowest and highest tier: bars only offer contracts in this range.
 - Proving yourself (on by default): tiers open two at a time (a setting). Tiers 0 and 1 are open from the

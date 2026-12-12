@@ -380,7 +380,7 @@ public class MissionBoardBarEvent extends BaseBarEvent {
         List<String> lines = new ArrayList<>();
         Set<String> seen = new HashSet<>();
         for (int attempt = 0; attempt < count * 3 && lines.size() < count; attempt++) {
-            Tier tier = TierTable.pick(random, PlayerTier.estimate(), Settings.playerLean(), minTier, maxTier);
+            Tier tier = TierTable.pick(random, PlayerTier.estimate(), Settings.tierPull(), minTier, maxTier);
             if (tier == null) break;
             List<MissionFamily> families = Contracts.offeredAt(market, tier.level);
             families.removeIf(family -> !Settings.jobEnabled(family));

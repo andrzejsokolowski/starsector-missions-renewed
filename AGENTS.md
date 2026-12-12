@@ -38,8 +38,12 @@ runs the checks and writes `MissionsRenewed.zip` in this folder. Mod id `mission
 - `src/missionsrenewed/tiers/PlayerTier` - places the player on the table (0.9.1, MSR-29): fleet DP vs
   deploymentPoints min, colony income per month vs reward min and credits vs stake min, each placed smoothly
   (`smooth`: tier reached plus the fraction toward the next minimum), blended by LunaLib weights
-  `mr_tierWeightFleet` 50 / `mr_tierWeightIncome` 30 / `mr_tierWeightCredits` 20, rounded. The roll multiplies that
-  tier's weight by 1 + lean and its neighbours by 1 + lean/2 (LunaLib `mr_playerLean`, default 100).
+  `mr_tierWeightFleet` 50 / `mr_tierWeightIncome` 30 / `mr_tierWeightCredits` 20, rounded. The roll multiplies each
+  tier's weight by 1 + pull x 0.25 ^ distance from that tier (1.4.1, author 2026-12-12: "more aggressive near-player
+  level scaling by default"); pull = 0.4 x focus squared, LunaLib `mr_tierFocus` 0 to 10, default 7 (pull 19.6: about
+  half the contracts at the player's tier, four in five within one tier, with all 8 open and the player at 3). A new
+  key, so the default reaches saves that stored the old `mr_playerLean` (1 + lean at the tier, 1 + lean/2 next to
+  it, which gave 20 percent at the player's tier).
 - `src/missionsrenewed/missions/MissionFamily` - combat, hauling, fuel run, crew transport, marines,
   investment, contribution, expedition. The bar option shows "(tier N, family)". Only families with
   `playable` true are rolled (hauling, fuel run, crew transport, contribution, investment). `Contracts`
