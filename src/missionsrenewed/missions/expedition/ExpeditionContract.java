@@ -182,8 +182,8 @@ public class ExpeditionContract extends ContractIntel {
     public void addOfferTerms(TooltipMakerAPI info) {
         Color h = Misc.getHighlightColor();
         info.addPara("Cargo: %s units of " + good() + ", supplied by " + client.getNameString(), 0f, h, Misc.getWithDGS(units));
-        info.addPara("Destination: the camp at %s, %s light years away", 0f, h, place(),
-                Misc.getRoundedValueMaxOneAfterDecimal(Misc.getDistanceLY(origin.getPrimaryEntity(), destination)));
+        info.addPara("Destination: the camp at %s, %s", 0f, h, place(),
+                missionsrenewed.missions.Places.howFar(origin.getPrimaryEntity(), destination));
         info.addPara("Deadline: %s days", 0f, h, "" + Math.round(durationDays));
         Color odds = ambushChance < 0.4f ? h : Misc.getNegativeHighlightColor();
         info.addPara(interestLabel() + ": %s", 0f, odds, ambushWord());

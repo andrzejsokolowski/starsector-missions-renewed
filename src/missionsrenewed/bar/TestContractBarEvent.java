@@ -53,6 +53,7 @@ public class TestContractBarEvent extends BaseBarEvent {
             }
         }
         options.addOption("Back to the board", Option.LEAVE);
+        OfferScreen.escapeTo(options, Option.LEAVE);
     }
 
     private void showTiers() {
@@ -66,6 +67,7 @@ public class TestContractBarEvent extends BaseBarEvent {
             }
         }
         options.addOption("Back", Option.BACK);
+        OfferScreen.escapeTo(options, Option.BACK);
     }
 
     @Override
@@ -93,6 +95,7 @@ public class TestContractBarEvent extends BaseBarEvent {
             options.clearOptions();
             options.addOption("Spawn another contract", Option.AGAIN);
             options.addOption("Back to the board", Option.LEAVE);
+            OfferScreen.escapeTo(options, Option.LEAVE);
         } else if (optionData == Option.BACK || optionData == Option.AGAIN) {
             shown = null;
             showFamilies();

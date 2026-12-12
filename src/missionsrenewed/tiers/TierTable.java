@@ -37,6 +37,7 @@ public final class TierTable {
                     pair(row, "crew"),
                     pair(row, "marines"),
                     pair(row, "stake"),
+                    (float) row.optDouble("tripPay", 0),
                     (float) row.optDouble("weight", 10)));
         }
         loaded.sort((a, b) -> Integer.compare(a.level, b.level));

@@ -3,13 +3,16 @@
 These instructions apply to this repository, including when it is opened without the parent mod workspace.
 The workspace `AGENTS.md` one folder up still governs releases, packaging, Git identity and communication.
 
-## Notion
+## Venolio
 
-Tasks, history, test lists and the design Q and A: the **Missions - Renewed board** in Andrzej's Notion,
-under **Starsector mods** (`collection://eafd287a-43e0-476f-8bf6-7fffa33046cc`). Ticket ids start with MSR.
-Read the board with `notion-query-data-sources` mode `view` on `view://41320ca7-5d20-812c-a12a-000cd4d2fc7d`.
-Working rules and game API notes: **Claude Information** (`collection://7bf9b1d6-b9e5-4b62-87f1-757bbaa51919`),
-starting with "Start here: working on Starsector mods through Notion". Update the board during the work.
+Tasks, history, test lists and the design Q and A: the **Missions - Renewed board** in the author's
+Venolio app (space Local files, page Starsector mods), database
+`2ecfbb61-2f72-40f1-8135-4fbd77ad35b8`. Ticket ids start with MSR. Working rules and game API notes:
+**Claude Information** (database `403b0ef6-5c01-4432-a3d3-5e6384ec98c2`), starting with "Start here:
+working on Starsector mods through Venolio". Update the board during the work. Venolio shows no
+ticket numbers yet, so find a ticket by its title. Read the board with `query_database` on the
+database id above, and open a ticket with `fetch` or `get_page`. Notion is no longer used (since
+2026-12-08). The Venolio tools (`mcp__venolio__*`) are deferred: load them with ToolSearch first.
 
 ## Build
 
@@ -195,6 +198,27 @@ runs the checks and writes `MissionsRenewed.zip` in this folder. Mod id `mission
 - The bar keeps each line's unsigned contract in market memory (`$missions_renewed_contract` for line 0,
   that key + the line number for the others) for the rest of the board's time, so looking twice shows the same
   terms. Signing marks only that line taken.
+- Trip money (1.3.0, author 2026-12-12: "anything in hyperspace makes it expensive in fuel to travel, and the
+  prices and rewards should reflect that"): `tiers.json` `tripPay` per light year (500, 1000, 1500, 3000, 5000,
+  8000, 10000, 15000; build checks it never drops), `Places.tripPay(tier, Places.lightYears(origin, target), family)`
+  (0 inside one system, times rewardMult and the type's payMult) is added to the pay of hauling, fuel runs, crew
+  transport, contributions, garrison, raids, combat, defense, expeditions and retrievals before advance and
+  penalty are taken from it, and stored with `ContractIntel.withTripPay` for the terms line "Includes X for fuel and
+  supplies on the trip" (`addTripPayLine`). Salvage leads add it to the field's loot. Ship leads, ship deals,
+  investments and conquest get none. Estimate behind the figures: DP/6 fuel per LY at 25, upkeep about DP supplies
+  a month at 100, burn 8 (0.8 LY a day), round trip: about 17 x fleet DP per LY.
+- Low tier distances (1.3.0): `DeliveryContracts` tiers 0-1 try markets in the client's own system first
+  (`SAME_SYSTEM_MAX_TIER`), else 0 to 6 LY; tier 2 0 to 8 LY; from tier 3 3 to 10 + 4 x tier. Expeditions tiers 0-2:
+  4 + 2t to 10 + 4t LY. Salvage leads tiers 0-1 own system (else up to 6 LY), tier 2 4 to 12 LY, all with an 80 LY
+  fallback. `Places.howFar` writes "in this star system" or "N light years away" in every terms box.
+- Base-game ships at tiers 0-2 (1.3.0, the author's choice 2026-12-12; Lost Sector puts its Verity, Malediction,
+  Stalwart, Reverie and Borealis on the scavengers' own list): `EnemyFleets.createFleet` takes every hull whose
+  `ShipHullSpecAPI.getSourceMod()` is not null off the faction's known ships while FleetFactoryV3 builds, then
+  restores them (priority and timestamps too). The source mod comes from the ship_data.csv row, so a base-game hull
+  a mod rewrites (Onslaught, Paragon, Doom in the author's list) counts as modded; none is a low tier ship. `pickEnemy` and
+  `pickFamousShipHolder(tier, ...)` skip factions with fewer than 3 base-game hulls at tiers 0-2 (Legio Infernalis).
+- Escape (1.3.0, a player on Discord): `OfferScreen.escapeTo` puts KEY_ESCAPE on Leave and on every Back option of the
+  board and its sub-screens.
 - `src/missionsrenewed/Settings` - LunaLib reads with defaults. `payMult(family)` (`mr_pay_<type>`) scales the money of
   one job type on top of `rewardMult`; builders keep the rolled reward for cargo, goods and marine amounts and use
   the multiplied pay only for advance, payment and penalty.

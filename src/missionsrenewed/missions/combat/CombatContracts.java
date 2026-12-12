@@ -38,8 +38,10 @@ public final class CombatContracts {
         if (anchor == null) return null;
 
         float share = payShare(tier.level);
+        int trip = Places.tripPay(tier, Places.lightYears(origin.getPrimaryEntity(), anchor),
+                missionsrenewed.missions.MissionFamily.COMBAT);
         int reward = Places.roundTo(tier.rollReward(random) * share * Settings.rewardMult()
-                * Settings.payMult(missionsrenewed.missions.MissionFamily.COMBAT), 500);
+                * Settings.payMult(missionsrenewed.missions.MissionFamily.COMBAT), 500) + trip;
         int fleetPoints = Math.max(6, Math.round(tier.rollDeployment(random) * Settings.strengthMult()));
         int advance = Places.roundTo(reward * ADVANCE_SHARE, 500);
         int penalty = Places.roundTo(reward * PENALTY_SHARE, 500);
@@ -49,7 +51,9 @@ public final class CombatContracts {
         PersonAPI client = origin.getFaction().createRandomPerson(random);
         client.setRankId(Ranks.CITIZEN);
         client.setPostId(Ranks.POST_FLEET_COMMANDER);
-        return new CombatContract(tier.level, client, origin, anchor, enemy, fleetPoints, random.nextLong(),
+        CombatContract contract = new CombatContract(tier.level, client, origin, anchor, enemy, fleetPoints, random.nextLong(),
                 advance, reward - advance, penalty, Math.max(40f, days));
+        contract.withTripPay(trip);
+        return contract;
     }
 }

@@ -52,7 +52,8 @@ public final class RaidContracts {
         if (target == null) return null;
         Industry industry = pickIndustry(target, random);
 
-        int reward = Places.roundTo(tier.rollReward(random) * Settings.rewardMult() * Settings.payMult(MissionFamily.MARINES), 500);
+        int trip = Places.tripPay(tier, Places.lightYears(origin.getPrimaryEntity(), target.getPrimaryEntity()), MissionFamily.MARINES);
+        int reward = Places.roundTo(tier.rollReward(random) * Settings.rewardMult() * Settings.payMult(MissionFamily.MARINES), 500) + trip;
         int advance = Places.roundTo(reward * ADVANCE_SHARE, 500);
         int penalty = Places.roundTo(reward * PENALTY_SHARE, 500);
         float days = (float) Math.ceil(Places.tripDays(origin.getPrimaryEntity().getLocationInHyperspace(),
@@ -61,8 +62,10 @@ public final class RaidContracts {
         PersonAPI client = origin.getFaction().createRandomPerson(random);
         client.setRankId(Ranks.CITIZEN);
         client.setPostId(Ranks.POST_MARINE_SQUAD_LEADER);
-        return new RaidContract(tier.level, client, origin, target, industry, Math.round(MarketCMD.getDefenderStr(target)),
+        RaidContract contract = new RaidContract(tier.level, client, origin, target, industry, Math.round(MarketCMD.getDefenderStr(target)),
                 advance, reward - advance, penalty, Math.max(40f, days));
+        contract.withTripPay(trip);
+        return contract;
     }
 
     /**

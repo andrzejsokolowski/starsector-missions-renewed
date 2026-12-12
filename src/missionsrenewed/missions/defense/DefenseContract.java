@@ -179,8 +179,8 @@ public class DefenseContract extends ContractIntel implements FleetEventListener
     @Override
     public void addOfferTerms(TooltipMakerAPI info) {
         Color h = Misc.getHighlightColor();
-        info.addPara("Defend: %s, %s light years away", 0f, h, DeliveryContract.where(target),
-                Misc.getRoundedValueMaxOneAfterDecimal(Misc.getDistanceLY(origin.getPrimaryEntity(), target.getPrimaryEntity())));
+        info.addPara("Defend: %s, %s", 0f, h, DeliveryContract.where(target),
+                missionsrenewed.missions.Places.howFar(origin.getPrimaryEntity(), target.getPrimaryEntity()));
         info.addPara("Defenses: %s", 0f, h, defenses());
         info.addPara("Deadline: %s days", 0f, h, "" + Math.round(durationDays));
         FleetPreview.add(info, prepared(), getClientFaction().getBaseUIColor(), 10f);

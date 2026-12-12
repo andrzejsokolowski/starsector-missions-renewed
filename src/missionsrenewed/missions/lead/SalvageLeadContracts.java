@@ -23,14 +23,15 @@ public final class SalvageLeadContracts {
     private SalvageLeadContracts() {}
 
     public static SalvageLeadContract build(MarketAPI origin, Tier tier, Random random) {
-        StarSystemAPI system = Places.pickSystem(origin, 6f, 12f + 4f * tier.level, true, random);
-        if (system == null) system = Places.pickSystem(origin, 6f, 12f + 4f * tier.level, false, random);
+        StarSystemAPI system = pickSystem(origin, tier.level, random);
         if (system == null) return null;
         SectorEntityToken anchor = Places.pickPlanet(system, random);
         if (anchor == null) return null;
 
         float reward = tier.rollReward(random) * Settings.rewardMult();
-        int loot = Math.round(reward * LOOT_SHARE * Settings.payMult(MissionFamily.SALVAGE_LEAD));
+        // A far field holds more salvage: the trip pay of other jobs goes into the loot.
+        int loot = Math.round(reward * LOOT_SHARE * Settings.payMult(MissionFamily.SALVAGE_LEAD))
+                + Places.tripPay(tier, Places.lightYears(origin.getPrimaryEntity(), anchor), MissionFamily.SALVAGE_LEAD);
         int fee = Places.roundTo(reward * FEE_SHARE, 500);
         float radius = 250f + 50f * tier.level;
         float days = (float) Math.ceil(Places.tripDays(origin.getPrimaryEntity().getLocationInHyperspace(),
@@ -42,5 +43,23 @@ public final class SalvageLeadContracts {
         int scavengers = Math.max(6, Math.round(tier.rollDeployment(random) * 0.25f * Settings.strengthMult()));
         return new SalvageLeadContract(tier.level, client, origin, anchor, loot, radius, random.nextLong(), fee, scavengers,
                 Math.max(45f, days));
+    }
+
+    /**
+     * Where the field lies (2026-12-12, closer at low tiers): tiers 0 and 1 the client's own system when it can hold a
+     * contract, else up to 6 LY; tier 2 4 to 12 LY; from tier 3 6 to 12 + 4 x tier LY. Uncolonised systems first.
+     */
+    private static StarSystemAPI pickSystem(MarketAPI origin, int level, Random random) {
+        StarSystemAPI own = origin.getStarSystem();
+        if (level <= 1 && own != null && Places.usable(own) && Places.contractSafe(own)
+                && Places.pickPlanet(own, new Random(0)) != null) {
+            return own;
+        }
+        float minLY = level <= 1 ? 0f : level == 2 ? 4f : 6f;
+        float maxLY = level <= 1 ? 6f : level == 2 ? 12f : 12f + 4f * level;
+        StarSystemAPI system = Places.pickSystem(origin, minLY, maxLY, true, random);
+        if (system == null) system = Places.pickSystem(origin, minLY, maxLY, false, random);
+        if (system == null) system = Places.pickSystem(origin, 0f, 80f, false, random);
+        return system;
     }
 }

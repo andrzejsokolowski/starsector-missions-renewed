@@ -43,6 +43,7 @@ public class HandOverBarEvent extends BaseBarEvent {
             options.addOption("Hand over a ship", Option.PICK);
         }
         options.addOption("Back to the board", Option.LEAVE);
+        OfferScreen.escapeTo(options, Option.LEAVE);
     }
 
     private void pick() {
@@ -58,6 +59,7 @@ public class HandOverBarEvent extends BaseBarEvent {
                         order.handOver(ship, text);
                         options.clearOptions();
                         options.addOption("Back to the board", Option.LEAVE);
+                        OfferScreen.escapeTo(options, Option.LEAVE);
                     }
 
                     @Override

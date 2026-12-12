@@ -150,8 +150,12 @@ public abstract class DeliveryContract extends ContractIntel {
     protected void addDeliveryTerms(TooltipMakerAPI info, String goodsLine) {
         Color h = Misc.getHighlightColor();
         info.addPara(goodsLine, 0f, h, Misc.getWithDGS(units));
-        info.addPara("Destination: %s, %s light years away", 0f, h, destination.getName(),
-                Misc.getRoundedValueMaxOneAfterDecimal(getDistanceLY()));
+        if (origin.getStarSystem() != null && origin.getStarSystem() == destination.getStarSystem()) {
+            info.addPara("Destination: %s, in this star system", 0f, h, destination.getName());
+        } else {
+            info.addPara("Destination: %s, %s light years away", 0f, h, destination.getName(),
+                    Misc.getRoundedValueMaxOneAfterDecimal(getDistanceLY()));
+        }
         info.addPara("Deadline: %s days", 0f, h, "" + Math.round(durationDays));
         addTerms(info, 10f);
     }

@@ -149,8 +149,7 @@ public class SalvageLeadContract extends ContractIntel {
     @Override
     public void addOfferTerms(TooltipMakerAPI info) {
         Color h = Misc.getHighlightColor();
-        info.addPara("Location: near %s, %s light years away", 0f, h, place(),
-                Misc.getRoundedValueMaxOneAfterDecimal(Misc.getDistanceLY(origin.getPrimaryEntity(), anchor)));
+        info.addPara("Location: near %s, %s", 0f, h, place(), Places.howFar(origin.getPrimaryEntity(), anchor));
         info.addPara("The lead goes cold in: %s days", 0f, h, "" + Math.round(durationDays));
         if (scavengerDeployment > 0) info.addPara("Scavengers at the field: about %s DP", 0f, h, "" + Math.max(10, Math.round(scavengerDeployment / 10f) * 10));
         addTerms(info, 10f);

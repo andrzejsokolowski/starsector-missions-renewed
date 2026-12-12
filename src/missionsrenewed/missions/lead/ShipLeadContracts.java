@@ -45,7 +45,7 @@ public final class ShipLeadContracts {
         // Escorts are crews of people, never the secret enemies: pirates, Pathers, or any faction the player is not
         // friendly with (EnemyFleets.pickFamousShipHolder), whoever the client is. None: the ship is a derelict
         // instead, never a failed lead.
-        String flagshipEscort = flagship ? EnemyFleets.pickFamousShipHolder(random) : null;
+        String flagshipEscort = flagship ? EnemyFleets.pickFamousShipHolder(tier.level, random) : null;
         if (flagshipEscort == null) flagship = false;
         StarSystemAPI system = Places.pickSystem(origin, 4f, 10f + 4f * tier.level, false,
                 flagship ? 1f : dangerWeight(tier.level), random);
@@ -69,7 +69,7 @@ public final class ShipLeadContracts {
             if (roll < UNGUARDED) {
                 guards = ShipLeadContract.GUARDS_NONE;
             } else {
-                escort = roll < UNGUARDED + SCAVENGED ? null : EnemyFleets.pickFamousShipHolder(random);
+                escort = roll < UNGUARDED + SCAVENGED ? null : EnemyFleets.pickFamousShipHolder(tier.level, random);
                 if (escort == null) {
                     guards = ShipLeadContract.GUARDS_SCAVENGERS;
                     escortDeployment = Math.max(6, Math.round(strength * 0.25f));

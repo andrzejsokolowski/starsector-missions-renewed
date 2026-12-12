@@ -102,6 +102,33 @@ public final class Places {
         return Misc.getDistance(fromHyper, toHyper) / Math.max(1f, unitsPerDay);
     }
 
+    /** Light years between two places through hyperspace: 0 when both are in the same star system. */
+    public static float lightYears(SectorEntityToken from, SectorEntityToken to) {
+        if (from == null || to == null) return 0f;
+        if (from.getStarSystem() != null && from.getStarSystem() == to.getStarSystem()) return 0f;
+        return Misc.getDistanceLY(from, to);
+    }
+
+    /** "in this star system" or "4.2 light years away", for the terms box. */
+    public static String howFar(SectorEntityToken from, SectorEntityToken to) {
+        if (from != null && to != null && from.getStarSystem() != null && from.getStarSystem() == to.getStarSystem()) {
+            return "in this star system";
+        }
+        return Misc.getRoundedValueMaxOneAfterDecimal(Misc.getDistanceLY(from, to)) + " light years away";
+    }
+
+    /**
+     * What a job adds to its pay for the trip (author, 2026-12-12: hyperspace costs fuel, and the pay should show it):
+     * the tier's tripPay per light year, which covers the way back too, scaled by the money settings. Nothing for a job
+     * inside the client's own system.
+     */
+    public static int tripPay(missionsrenewed.tiers.Tier tier, float lightYears, MissionFamily family) {
+        float value = lightYears * tier.tripPayPerLY * missionsrenewed.Settings.rewardMult()
+                * missionsrenewed.Settings.payMult(family);
+        if (lightYears < 0.5f || value < 250f) return 0;
+        return roundTo(value, 500);
+    }
+
     /** "Askonia" for a planet's system, or the entity's own name in hyperspace. */
     public static String systemName(SectorEntityToken entity) {
         if (entity.getStarSystem() == null) return entity.getName();

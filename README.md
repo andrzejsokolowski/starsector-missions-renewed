@@ -84,6 +84,25 @@ Requires LunaLib.
 | 6 | 700k to 1.5M | 13,000 to 24,000 | about 400 DP | 4,500 to 6,500 | 2,500 to 3,500 | 500k to 1.2M |
 | 7 | 3M to 4M | 24,000 to 40,000 | about 500 DP | 6,500 to 10,000 | 3,500 to 5,000 | 2M to 3M |
 
+| Tier | Trip money per light year |
+| --- | --- |
+| 0 / 1 / 2 | 500 / 1,000 / 1,500 |
+| 3 / 4 / 5 | 3,000 / 5,000 / 8,000 |
+| 6 / 7 | 10,000 / 15,000 |
+
+Every job that sends you across hyperspace adds trip money to its pay, by the light years from the client to
+the job, the way back included: enough for a fleet of that tier's fuel and supplies, with some left over. Jobs
+inside the client's own star system get none. Salvage leads put it into the field as extra salvage.
+
+At tiers 0 and 1, hauling, fuel runs, crew transport, contributions and garrison duty go to another market in
+the client's star system when one takes the job, otherwise to the nearest within 6 light years; tier 2 goes up
+to 8. Salvage leads and retrievals at tiers 0 and 1 also stay in the client's system when they can, and
+expeditions at tiers 0 to 2 stay closer than higher tiers.
+
+Up to tier 2, every enemy, guard and scavenger fleet uses only base-game ships from its faction's list, so a
+modded ship that is far stronger than its DP (a mod can add its ships to the pirates' or scavengers' list)
+never shows up in a low tier job. From tier 3, modded ships the faction knows appear again.
+
 Hauling, fuel runs and crew transport pay a third of the tier's pay: they rarely go wrong. LunaLib has a pay
 multiplier for each job type, on top of the reward multiplier. It changes the money only, not the cargo or
 marines a job asks for. Combat pays the

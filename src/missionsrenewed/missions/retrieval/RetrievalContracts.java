@@ -56,7 +56,8 @@ public final class RetrievalContracts {
         }
         if (items.isEmpty()) return null;
 
-        int total = Places.roundTo(pay, 500);
+        int trip = Places.tripPay(tier, Places.lightYears(origin.getPrimaryEntity(), anchor), MissionFamily.RETRIEVAL);
+        int total = Places.roundTo(pay, 500) + trip;
         int advance = Places.roundTo(total * ADVANCE_SHARE, 500);
         int penalty = Places.roundTo(advance + total * PENALTY_SHARE, 500);
         // Keeping the salvaged items costs the advance plus what they are worth, never less than failing.
@@ -102,9 +103,11 @@ public final class RetrievalContracts {
         PersonAPI client = origin.getFaction().createRandomPerson(random);
         client.setRankId(Ranks.CITIZEN);
         client.setPostId(level >= 5 ? Ranks.POST_SCIENTIST : level >= 3 ? Ranks.POST_SPACER : Ranks.POST_SMUGGLER);
-        return new RetrievalContract(level, client, origin, anchor, site.id, site.kind, site.faction, items, guards,
-                guardKey, guardDeployment, random.nextLong(), advance, total - advance, penalty, keepPenalty,
+        RetrievalContract contract = new RetrievalContract(level, client, origin, anchor, site.id, site.kind, site.faction, items,
+                guards, guardKey, guardDeployment, random.nextLong(), advance, total - advance, penalty, keepPenalty,
                 Math.max(60f, days));
+        contract.withTripPay(trip);
+        return contract;
     }
 
     /** A site from the pool for this tier; a minor equipment cache when the pool has none that exists. */

@@ -22,6 +22,11 @@ final class OfferScreen {
 
     private OfferScreen() {}
 
+    /** Escape picks this option: Leave on the board, Back on every screen inside it (a player on Discord, 2026-12-12). */
+    static void escapeTo(OptionPanelAPI options, Object optionId) {
+        options.setShortcut(optionId, org.lwjgl.input.Keyboard.KEY_ESCAPE, false, false, false, true);
+    }
+
     /**
      * Adds the offer and the Sign and back options. Sign is greyed out with the reason when the player
      * cannot sign. ignoreLimit skips the open contract limit (test mode).
@@ -45,6 +50,7 @@ final class OfferScreen {
         options.addOption("Sign the contract", signId);
         if (target != null && ownPicture) options.addOption(LOOK_AT_MAP, SWAP_PICTURE);
         options.addOption(backLabel, backId);
+        escapeTo(options, backId);
 
         String reason = null;
         if (!ignoreLimit && ContractIntel.open().size() >= ContractIntel.MAX_OPEN) {

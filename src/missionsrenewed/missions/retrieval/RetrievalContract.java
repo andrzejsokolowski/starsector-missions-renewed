@@ -451,6 +451,7 @@ public class RetrievalContract extends ContractIntel implements ExtraSalvageShow
         Color bad = Misc.getNegativeHighlightColor();
         info.addPara("Advance on signing: %s", pad, h, Misc.getDGSCredits(advance));
         info.addPara("Payment on hand-over: %s", 0f, h, Misc.getDGSCredits(onSuccess));
+        addTripPayLine(info);
         info.addPara("Contract failed: %s", 0f, bad, Misc.getDGSCredits(penalty));
         info.addPara("Salvaged but kept: %s", 0f, bad, Misc.getDGSCredits(keepPenalty));
     }

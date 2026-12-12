@@ -61,6 +61,9 @@ public abstract class ContractIntel extends BaseIntelPlugin {
     protected final int penalty;
     protected final float durationDays;
 
+    /** The part of advance + payment that pays for the trip (Places.tripPay). 0 inside one system and on older saves. */
+    protected int tripPay = 0;
+
     protected State state = State.ACTIVE;
     protected float elapsedDays = 0f;
     /** Credits actually moved and reputation actually changed when the contract ended, for the intel text. */
@@ -89,6 +92,22 @@ public abstract class ContractIntel extends BaseIntelPlugin {
 
     public boolean isActive() {
         return state == State.ACTIVE && !isEnding() && !isEnded();
+    }
+
+    /** Records how much of the pay is for the trip, for the terms box. Returns this contract. */
+    public ContractIntel withTripPay(int credits) {
+        this.tripPay = Math.max(0, credits);
+        return this;
+    }
+
+    public int getTripPay() {
+        return tripPay;
+    }
+
+    /** The terms line for the trip part of the pay; nothing when there is none. */
+    protected void addTripPayLine(TooltipMakerAPI info) {
+        if (tripPay <= 0) return;
+        info.addPara("Includes %s for fuel and supplies on the trip", 0f, Misc.getHighlightColor(), Misc.getDGSCredits(tripPay));
     }
 
     public int getTier() {
@@ -445,6 +464,7 @@ public abstract class ContractIntel extends BaseIntelPlugin {
         Color bad = Misc.getNegativeHighlightColor();
         info.addPara("Advance on signing: %s", pad, h, Misc.getDGSCredits(advance));
         info.addPara("Payment on completion: %s", 0f, h, Misc.getDGSCredits(onSuccess));
+        addTripPayLine(info);
         info.addPara("Contract failed: %s", 0f, bad, Misc.getDGSCredits(penalty));
     }
 

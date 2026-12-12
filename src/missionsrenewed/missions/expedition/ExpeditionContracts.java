@@ -32,11 +32,17 @@ public final class ExpeditionContracts {
     private ExpeditionContracts() {}
 
     public static ExpeditionContract build(MarketAPI origin, Tier tier, Random random) {
-        StarSystemAPI system = Places.pickSystem(origin, 8f, 15f + 5f * tier.level, true, random);
+        // Tiers 0 to 2 stay closer (2026-12-12): 4-10, 6-14 and 8-18 LY. From tier 3: 8 to 15 + 5 x tier LY.
+        boolean low = tier.level <= 2;
+        float minLY = low ? 4f + 2f * tier.level : 8f;
+        float maxLY = low ? 10f + 4f * tier.level : 15f + 5f * tier.level;
+        StarSystemAPI system = Places.pickSystem(origin, minLY, maxLY, true, random);
         if (system == null) return null;
         SectorEntityToken planet = Places.pickPlanet(system, random);
         if (planet == null) return null;
 
+        int trip = Places.tripPay(tier, Places.lightYears(origin.getPrimaryEntity(), planet),
+                missionsrenewed.missions.MissionFamily.EXPEDITION);
         int reward = Places.roundTo(tier.rollReward(random) * DISTANCE_BONUS * Settings.rewardMult(), 500);
         String good = GOODS[random.nextInt(GOODS.length)];
         float price = Global.getSettings().getCommoditySpec(good).getBasePrice();
@@ -44,7 +50,7 @@ public final class ExpeditionContracts {
         if (units < 10) return null;
 
         // The cargo comes from the reward, the money from the reward times the LunaLib pay setting.
-        int pay = Places.roundTo(reward * Settings.payMult(missionsrenewed.missions.MissionFamily.EXPEDITION), 500);
+        int pay = Places.roundTo(reward * Settings.payMult(missionsrenewed.missions.MissionFamily.EXPEDITION), 500) + trip;
         int advance = Places.roundTo(pay * ADVANCE_SHARE, 500);
         int penalty = Places.roundTo(Math.max(pay * MIN_PENALTY_SHARE, advance + price * units), 500);
         float days = (float) Math.ceil(Places.tripDays(origin.getPrimaryEntity().getLocationInHyperspace(),
@@ -59,7 +65,9 @@ public final class ExpeditionContracts {
         PersonAPI client = origin.getFaction().createRandomPerson(random);
         client.setRankId(Ranks.CITIZEN);
         client.setPostId(Ranks.POST_ENTREPRENEUR);
-        return new ExpeditionContract(tier.level, client, origin, planet, good, units, chance, ambush, enemy, ambushPoints,
-                random.nextLong(), advance, pay - advance, penalty, Math.max(40f, days));
+        ExpeditionContract contract = new ExpeditionContract(tier.level, client, origin, planet, good, units, chance, ambush, enemy,
+                ambushPoints, random.nextLong(), advance, pay - advance, penalty, Math.max(40f, days));
+        contract.withTripPay(trip);
+        return contract;
     }
 }

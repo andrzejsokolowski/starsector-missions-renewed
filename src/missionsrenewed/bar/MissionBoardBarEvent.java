@@ -196,6 +196,7 @@ public class MissionBoardBarEvent extends BaseBarEvent {
             dialog.setOptionColor(Option.TEST, Misc.getGrayColor());
         }
         options.addOption("Leave", Option.LEAVE);
+        OfferScreen.escapeTo(options, Option.LEAVE);
     }
 
     /** Runs a hand-over or the test spawner inside the board. Its Leave returns to the board. */

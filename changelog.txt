@@ -1,3 +1,11 @@
+Version 1.3.0 (2026-12-12)
+- Jobs that send you across hyperspace now pay for the trip: trip money per light year to the job, the way back included (500 at tier 0, 1,000 at tier 1, 1,500 at tier 2, up to 15,000 at tier 7). The terms show how much of the pay it is. Salvage leads get it as extra salvage in the field.
+- Hauling, fuel runs, crew transport, contributions and garrison duty at tiers 0 and 1 go to another market in the same star system when one takes the job, otherwise to the nearest within 6 light years. Tier 2 goes up to 8 light years.
+- Salvage leads at tiers 0 and 1 lie in the client's star system when it can hold one, as retrievals already did. Expeditions and salvage leads at tiers 0 to 2 are closer than before.
+- Enemy, guard and scavenger fleets at tiers 0 to 2 use only base-game ships, so modded ships that are far stronger than their DP no longer show up in low tier jobs.
+- Escape now leaves the mission board, and goes back from every screen inside it.
+- Offers for a job in the same star system say so instead of "0 light years away".
+
 Version 1.2.1 (2026-12-10)
 - Now lists Starsector 0.98.5a-RC10 as its game version.
 

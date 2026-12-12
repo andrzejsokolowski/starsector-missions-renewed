@@ -163,6 +163,10 @@ tasks.register('checkReleaseFiles') {
                 def r = t[k]
                 if (!(r instanceof List) || r.size() != 2 || r[0] > r[1]) problems << "tiers.json tier ${t.tier}: ${k} must be [min, max]"
             }
+            if (!(t.tripPay instanceof Number) || t.tripPay < 0) problems << "tiers.json tier ${t.tier}: tripPay must be a number, 0 or more"
+        }
+        if (tiers.every { it.tripPay instanceof Number } && tiers*.tripPay != tiers*.tripPay.sort(false)) {
+            problems << "tiers.json: tripPay must not drop from one tier to the next"
         }
 
         // Retrieval (MSR-32): worth for every AI core named, 8 tiers of [min, max] item value and max items, every

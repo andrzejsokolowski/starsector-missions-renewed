@@ -44,6 +44,7 @@ public class RetrievalHandOverBarEvent extends BaseBarEvent {
             text.addPara("Your cargo does not hold " + contract.itemsPhrase() + ".", Misc.getNegativeHighlightColor());
         }
         options.addOption("Back to the board", Option.LEAVE);
+        OfferScreen.escapeTo(options, Option.LEAVE);
     }
 
     @Override
@@ -53,6 +54,7 @@ public class RetrievalHandOverBarEvent extends BaseBarEvent {
             contract.handOver(text);
             options.clearOptions();
             options.addOption("Back to the board", Option.LEAVE);
+            OfferScreen.escapeTo(options, Option.LEAVE);
         } else if (optionData == Option.LEAVE) {
             noContinue = true;
             done = true;

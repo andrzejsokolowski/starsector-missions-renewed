@@ -162,8 +162,7 @@ public class CombatContract extends ContractIntel implements FleetEventListener 
     public void addOfferTerms(TooltipMakerAPI info) {
         Color h = Misc.getHighlightColor();
         info.addPara("Target: the fleet that attacked " + witness(), 0f);
-        info.addPara("Location: near %s, %s light years away", 0f, h, place(),
-                Misc.getRoundedValueMaxOneAfterDecimal(Misc.getDistanceLY(origin.getPrimaryEntity(), anchor)));
+        info.addPara("Location: near %s, %s", 0f, h, place(), Places.howFar(origin.getPrimaryEntity(), anchor));
         info.addPara("Deadline: %s days", 0f, h, "" + Math.round(durationDays));
         FleetPreview.add(info, prepared(), getClientFaction().getBaseUIColor(), 10f);
         addTerms(info, 10f);

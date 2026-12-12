@@ -116,8 +116,8 @@ public class RaidContract extends ContractIntel {
         Color h = Misc.getHighlightColor();
         info.addPara("Target: the %s at %s, " + target.getFaction().getDisplayNameWithArticle(), 0f, h, industryName, target.getName());
         info.addPara("Ground defences: about %s", 0f, h, Misc.getWithDGS(defence));
-        info.addPara("Location: %s, %s light years away", 0f, h, DeliveryContract.where(target),
-                Misc.getRoundedValueMaxOneAfterDecimal(Misc.getDistanceLY(origin.getPrimaryEntity(), target.getPrimaryEntity())));
+        info.addPara("Location: %s, %s", 0f, h, DeliveryContract.where(target),
+                missionsrenewed.missions.Places.howFar(origin.getPrimaryEntity(), target.getPrimaryEntity()));
         info.addPara("Deadline: %s days", 0f, h, "" + Math.round(durationDays));
         info.addPara("Raiding costs standing with %s.", 0f, Misc.getNegativeHighlightColor(), target.getFaction().getDisplayNameWithArticle());
         addTerms(info, 10f);

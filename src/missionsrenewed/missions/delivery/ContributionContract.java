@@ -117,8 +117,8 @@ public class ContributionContract extends DeliveryContract {
     public void addOfferTerms(TooltipMakerAPI info) {
         if (specialId != null) {
             info.addPara("Wanted: one %s, which you must find yourself", 0f, Misc.getHighlightColor(), goodsName());
-            info.addPara("Destination: %s, %s light years away", 0f, Misc.getHighlightColor(), destination.getName(),
-                    Misc.getRoundedValueMaxOneAfterDecimal(getDistanceLY()));
+            info.addPara("Destination: %s, %s", 0f, Misc.getHighlightColor(), destination.getName(),
+                    missionsrenewed.missions.Places.howFar(origin.getPrimaryEntity(), destination.getPrimaryEntity()));
             info.addPara("Deadline: %s days", 0f, Misc.getHighlightColor(), "" + Math.round(durationDays));
             addTerms(info, 10f);
             return;

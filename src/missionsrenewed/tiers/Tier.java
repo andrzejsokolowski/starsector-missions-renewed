@@ -13,9 +13,12 @@ public final class Tier {
     public final float crewMin, crewMax;
     public final float marinesMin, marinesMax;
     public final float stakeMin, stakeMax;
+    /** Credits added to a job's pay per light year from the client to the job, the way back included (tiers.json tripPay). */
+    public final float tripPayPerLY;
     public final float weight;
 
-    Tier(int level, float[] reward, float[] deployment, float[] cargo, float[] fuel, float[] crew, float[] marines, float[] stake, float weight) {
+    Tier(int level, float[] reward, float[] deployment, float[] cargo, float[] fuel, float[] crew, float[] marines, float[] stake,
+         float tripPayPerLY, float weight) {
         this.level = level;
         this.rewardMin = reward[0];
         this.rewardMax = reward[1];
@@ -31,6 +34,7 @@ public final class Tier {
         this.marinesMax = marines[1];
         this.stakeMin = stake[0];
         this.stakeMax = stake[1];
+        this.tripPayPerLY = Math.max(0f, tripPayPerLY);
         this.weight = weight;
     }
 

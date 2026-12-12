@@ -7,6 +7,7 @@ import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.campaign.FleetAssignment;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.characters.PersonAPI;
+import com.fs.starfarer.api.combat.ShipHullSpecAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.fleets.FleetFactoryV3;
@@ -52,7 +53,80 @@ public final class EnemyFleets {
     /** Every contract fleet and ambush flies under this name: the client never knows who it is. */
     public static final String ANONYMOUS_NAME = "Unidentified Fleet";
 
+    /**
+     * Up to this tier, every fleet the game builds for a contract uses only base-game ships from the faction's list
+     * (author, 2026-12-12: a tier 1 salvage lead's scavengers rolled Lost Sector's Verity, which Lost Sector puts on
+     * the scavengers' own list). Modded ships the faction knows come back from tier 3.
+     */
+    public static final int BASE_GAME_MAX_TIER = 2;
+    /** A faction needs this many base-game hulls on its list to field a low tier fleet at all. */
+    private static final int MIN_BASE_GAME_HULLS = 3;
+
     private EnemyFleets() {}
+
+    /**
+     * A hull from the base game: its row in ship_data.csv comes from no mod. A few base-game hulls rewritten by a mod
+     * (an Onslaught by a supercapital mod, say) count as modded; none of them shows up in low tier fleets.
+     */
+    static boolean baseGameHull(String hullId) {
+        try {
+            ShipHullSpecAPI spec = Global.getSettings().getHullSpec(hullId);
+            return spec != null && spec.getSourceMod() == null;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    /** Whether the faction can field a fleet of base-game ships only. */
+    static boolean hasBaseGameShips(FactionAPI faction) {
+        if (faction == null || faction.getKnownShips() == null) return false;
+        int count = 0;
+        for (String hull : faction.getKnownShips()) {
+            if (baseGameHull(hull) && ++count >= MIN_BASE_GAME_HULLS) return true;
+        }
+        return false;
+    }
+
+    /** Whether a faction may send a fleet at this tier: from tier 3 any, below only one with base-game ships. */
+    private static boolean fieldsAt(FactionAPI faction, int tier) {
+        return tier > BASE_GAME_MAX_TIER || hasBaseGameShips(faction);
+    }
+
+    /**
+     * FleetFactoryV3.createFleet. Up to BASE_GAME_MAX_TIER the faction's modded hulls are taken off its list while the
+     * game builds the fleet and put back right after, priority and timestamps included. A faction without enough
+     * base-game ships (a contract signed before 1.3.0) builds as before.
+     */
+    private static CampaignFleetAPI createFleet(FleetParamsV3 params, int tier) {
+        FactionAPI faction = Global.getSector().getFaction(params.factionId);
+        if (tier > BASE_GAME_MAX_TIER || faction == null || Factions.PLAYER.equals(faction.getId())
+                || !hasBaseGameShips(faction)) {
+            return FleetFactoryV3.createFleet(params);
+        }
+        List<String> modded = new java.util.ArrayList<>();
+        for (String hull : faction.getKnownShips()) {
+            if (!baseGameHull(hull)) modded.add(hull);
+        }
+        if (modded.isEmpty()) return FleetFactoryV3.createFleet(params);
+        java.util.Set<String> priority = new java.util.HashSet<>(faction.getPriorityShips());
+        java.util.Map<String, Long> stamps = new java.util.HashMap<>();
+        for (String hull : modded) {
+            Long stamp = faction.getShipTimestamps().get(hull);
+            if (stamp != null) stamps.put(hull, stamp);
+        }
+        try {
+            for (String hull : modded) faction.removeKnownShip(hull);
+            return FleetFactoryV3.createFleet(params);
+        } finally {
+            for (String hull : modded) {
+                faction.addKnownShip(hull, false);
+                if (priority.contains(hull)) faction.addPriorityShip(hull);
+                else if (faction.isShipPriority(hull)) faction.removePriorityShip(hull);
+                Long stamp = stamps.get(hull);
+                if (stamp != null) faction.getShipTimestamps().put(hull, stamp);
+            }
+        }
+    }
 
     /** An enemy for this tier, or null when none fits (low tiers need a faction hostile to the client). */
     public static String pickEnemy(int tier, FactionAPI clientFaction, Random random) {
@@ -89,7 +163,7 @@ public final class EnemyFleets {
         } else {
             for (String factionId : LOW_TIER_FACTIONS) {
                 FactionAPI faction = Global.getSector().getFaction(factionId);
-                if (faction == null || faction == clientFaction) continue;
+                if (faction == null || faction == clientFaction || !fieldsAt(faction, tier)) continue;
                 if (clientFaction == null || faction.isHostileTo(clientFaction)) picker.add("faction:" + factionId, 1f);
             }
         }
@@ -120,9 +194,10 @@ public final class EnemyFleets {
      * derelict. Pirates and the Luddic Path always; any other faction with real war fleets (shown on the intel
      * screen, has ships, not Omega, Threat, Dwellers, Remnants or a group's faction) only while the player's
      * reputation with it is 10 or lower, so Legio Infernalis only at neutral or worse. The fleets carry
-     * MEMORY_KEY_NO_REP_IMPACT, so fighting them never costs standing. Null when none qualifies.
+     * MEMORY_KEY_NO_REP_IMPACT, so fighting them never costs standing. Up to BASE_GAME_MAX_TIER only factions with
+     * base-game ships. Null when none qualifies.
      */
-    public static String pickFamousShipHolder(Random random) {
+    public static String pickFamousShipHolder(int tier, Random random) {
         WeightedRandomPicker<String> picker = new WeightedRandomPicker<>(random);
         java.util.Set<String> groupFactions = new java.util.HashSet<>();
         for (EnemyGroups.Group group : EnemyGroups.forTier(7)) groupFactions.add(group.factionId);
@@ -132,6 +207,7 @@ public final class EnemyFleets {
         factions.sort((a, b) -> a.getId().compareTo(b.getId()));
         for (FactionAPI faction : factions) {
             String id = faction.getId();
+            if (!fieldsAt(faction, tier)) continue;
             if (Factions.PIRATES.equals(id) || Factions.LUDDIC_PATH.equals(id)) {
                 picker.add("faction:" + id, OUTLAW_HOLDER_WEIGHT);
                 continue;
@@ -227,7 +303,7 @@ public final class EnemyFleets {
             params.withOfficers = false;
             params.ignoreMarketFleetSizeMult = true;
             params.random = random;
-            fleet = trimToDeployment(FleetFactoryV3.createFleet(params), deployment);
+            fleet = trimToDeployment(createFleet(params, tier), deployment);
         } catch (RuntimeException e) {
             Global.getLogger(EnemyFleets.class).warn("Missions - Renewed: could not build scavengers", e);
             return null;
@@ -294,7 +370,7 @@ public final class EnemyFleets {
         params.random = random;
         try {
             // The game builds by fleet points, which run below DP for big warships: trim to the DP asked for.
-            return trimToDeployment(FleetFactoryV3.createFleet(params), deployment);
+            return trimToDeployment(createFleet(params, tier), deployment);
         } catch (RuntimeException e) {
             Global.getLogger(EnemyFleets.class).warn("Missions - Renewed: could not build a " + factionId + " fleet", e);
             return null;
