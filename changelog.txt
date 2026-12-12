@@ -1,3 +1,7 @@
+Version 1.4.2 (2026-12-12)
+- Boards now spread contracts evenly over your tier and the tiers one above and one below. Tiers two away come about a third as often, three or more away almost never. 1.4.1 put about half of all contracts at your exact tier.
+- Only warships count toward your fleet's strength. Freighters, tankers and other civilian ships no longer push boards to higher tiers.
+
 Version 1.4.1 (2026-12-12)
 - Boards now lean much harder toward the tier that fits you: about half of all contracts are at your tier and about 4 in 5 within one tier of it (before: about 1 in 5 at your tier).
 - LunaLib: "Lean toward your strength" is replaced by "Focus on your tier" (0 to 10, default 7). 0 still makes the tier roll fully random.

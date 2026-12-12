@@ -1,7 +1,7 @@
 fieldID,fieldName,fieldType,defaultValue,secondaryValue,fieldDescription,minValue,maxValue,tab
 mr_header_bar,Bar Header,Header,Bar offers,,,,,
 mr_barChance,Chance of a mission board per bar,Int,50,,"Chance in percent that a bar has a mission board. The board lists 1 to 5 contracts, more at bigger markets. Size 3 markets rarely have one, smaller markets never. Each bar rolls again about every 20 to 40 days.",0,100,
-mr_tierFocus,Focus on your tier,Int,7,,"How strongly boards favour contracts at the tier that fits your fleet size, colony income and credits, and the tiers next to it. 0: every open tier is equally likely. 7 (default): about half of all contracts are at your tier and about 4 in 5 within one tier of it. 10: a little more. Every tier in the range below stays possible.",0,10,
+mr_tierFocus,Focus on your tier,Int,7,,"How closely boards keep to the tier that fits your warships, colony income and credits. Your tier and the tiers one above and one below are always equally likely. At 7 (default) tiers two away come about a third as often and three or more away almost never. Lower spreads contracts wider; 0 makes every open tier equally likely; 10 keeps them closer still.",0,10,
 mr_tierWeightFleet,Your strength: fleet weight,Int,50,,"How much your fleet's total DP counts toward the tier that fits you.",0,100,
 mr_tierWeightIncome,Your strength: colony income weight,Int,30,,"How much your colonies' income per month counts toward the tier that fits you.",0,100,
 mr_tierWeightCredits,Your strength: credits weight,Int,20,,"How much the credits you carry count toward the tier that fits you.",0,100,

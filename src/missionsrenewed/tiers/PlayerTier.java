@@ -37,8 +37,9 @@ public final class PlayerTier {
         float deployment = 0f;
         CampaignFleetAPI fleet = sector.getPlayerFleet();
         if (fleet != null) {
+            // Warships only (1.4.2): freighters, tankers and other civilian hulls do not fight, so they do not lift the tier.
             for (com.fs.starfarer.api.fleet.FleetMemberAPI member : fleet.getFleetData().getMembersListCopy()) {
-                if (!member.isMothballed()) deployment += member.getHullSpec().getSuppliesToRecover();
+                if (!member.isMothballed() && !member.isCivilian()) deployment += member.getHullSpec().getSuppliesToRecover();
             }
         }
 
@@ -87,28 +88,31 @@ public final class PlayerTier {
         return Math.max(0f, Math.min(1f, (value - mins[0]) / span));
     }
 
-    /** Each tier further from the player's keeps this share of the pull (1.4.1). */
-    private static final float PULL_FALLOFF = 0.25f;
-
     /**
-     * The pull toward the player's own tier for the LunaLib "Focus on your tier" setting, 0 to 10: 0.4 x focus squared.
-     * The default 7 gives about 20 (author, 2026-12-12: "more aggressive near-player level scaling by default").
+     * How fast the chance drops beyond one tier away, for the LunaLib "Focus on your tier" setting (0 to 10): 0.15 x
+     * focus. The default 7 gives 1.05.
      */
     public static float pull(int focus) {
         int f = Math.max(0, Math.min(10, focus));
-        return 0.4f * f * f;
+        return 0.15f * f;
     }
 
     /**
-     * How much more likely a tier is for a player at playerTier: 1 + pull x 0.25 ^ distance. At the default pull
-     * (about 20) and all 8 tiers open, a player at tier 3 gets about half the contracts at tier 3 and four in five
-     * within one tier; at tier 0 about 60 percent at tier 0. Every tier keeps at least its base weight, so every tier
-     * in range stays possible. Before 1.4.1: 1 + lean at the player's tier, 1 + lean/2 next to it (lean 1 by default),
-     * which gave only 20 percent at the player's tier.
+     * How likely a tier is for a player at playerTier (1.4.2, author 2026-12-12: "Equal chances for Your tier +/- 1,
+     * smaller chance for your tier +/- 2 and basically no chance for +/- 3"): 1 for the player's tier and the tiers one
+     * above and below, then e ^ -(pull x (distance - 1)^2). At the default (pull 1.05): two tiers away 0.35, three
+     * away 0.015, four away almost nothing. A player at tier 3 with every tier open: about 27 percent each for tiers
+     * 2, 3 and 4, 9 percent each for 1 and 5, under half a percent for 0 and 6. Never exactly 0, so a tier range set
+     * far from the player still rolls something.
+     *
+     * 1.4.1 used 1 + pull x 0.25 ^ distance (half the contracts at the player's own tier: "overcorrected"); before
+     * that 1 + lean at the player's tier and 1 + lean/2 next to it, which left tiers 5 to 7 at about 30 percent
+     * together for a tier 1 player.
      */
     public static float leanMult(int tierLevel, int playerTier, float pull) {
         if (playerTier < 0 || pull <= 0f) return 1f;
-        int distance = Math.abs(tierLevel - playerTier);
-        return 1f + pull * (float) Math.pow(PULL_FALLOFF, distance);
+        int beyond = Math.abs(tierLevel - playerTier) - 1;
+        if (beyond <= 0) return 1f;
+        return (float) Math.exp(-pull * beyond * beyond);
     }
 }

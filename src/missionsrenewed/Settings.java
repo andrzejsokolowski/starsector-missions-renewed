@@ -15,8 +15,8 @@ public final class Settings {
     }
 
     /**
-     * How strongly the tier roll pulls toward the player's own tier (PlayerTier.pull of the LunaLib "Focus on your tier"
-     * setting, 0 to 10, default 7). A new key in 1.4.1, so the steeper default reaches players who had saved the old
+     * How fast the tier roll's chance drops beyond one tier from the player's (PlayerTier.pull of the LunaLib "Focus on
+     * your tier" setting, 0 to 10, default 7). A new key in 1.4.1, so the default reaches players who had saved the old
      * "Lean toward your strength" (mr_playerLean).
      */
     public static float tierPull() {
