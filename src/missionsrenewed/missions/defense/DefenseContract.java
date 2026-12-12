@@ -33,6 +33,8 @@ public class DefenseContract extends ContractIntel implements FleetEventListener
 
     private static final String IMPORTANT_REASON = "missions_renewed_defense";
     private static final float BEATEN_SHARE = 0.25f;
+    /** How close the player comes to the market (or the attackers) before they move. */
+    private static final float ATTACK_RANGE = 3000f;
 
     private final MarketAPI origin;
     private final MarketAPI target;
@@ -122,6 +124,11 @@ public class DefenseContract extends ContractIntel implements FleetEventListener
         if (attacking || fleet == null || fleet.getContainingLocation() == null) return;
         CampaignFleetAPI player = Global.getSector().getPlayerFleet();
         if (player == null || player.getContainingLocation() != fleet.getContainingLocation()) return;
+        // Since 1.4.0 the attack starts when the player comes near the market or the attackers, not on entering the
+        // system: a defense in the system the player signed in would otherwise start while they are still docked.
+        boolean near = Misc.getDistance(player.getLocation(), target.getPrimaryEntity().getLocation()) <= ATTACK_RANGE
+                || Misc.getDistance(player.getLocation(), fleet.getLocation()) <= ATTACK_RANGE;
+        if (!near) return;
         attacking = true;
         EnemyFleets.startAttack(fleet, target.getPrimaryEntity(), Math.max(5f, durationDays - elapsedDays));
         Global.getSector().getCampaignUI().addMessage("The fleet outside " + target.getName() + " is moving to attack.",
@@ -173,7 +180,7 @@ public class DefenseContract extends ContractIntel implements FleetEventListener
         text.addPara("\"Our pickets spotted a fleet massing outside " + target.getName() + ". It's sitting just out of range of our "
                 + "guns, waiting for something. Whatever it's waiting for, I don't want to find out.\"");
         text.addPara("\"Get to " + target.getName() + " and break them before they move. They'll come at the colony the moment "
-                + "you show up, so come ready. You have " + Math.round(durationDays) + " days.\"");
+                + "they see you closing in, so come ready. You have " + Math.round(durationDays) + " days.\"");
     }
 
     @Override

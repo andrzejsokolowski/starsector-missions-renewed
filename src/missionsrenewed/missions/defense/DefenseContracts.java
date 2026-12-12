@@ -26,15 +26,21 @@ public final class DefenseContracts {
     private DefenseContracts() {}
 
     public static DefenseContract build(MarketAPI origin, Tier tier, Random random) {
+        // Only markets with a station (author, 2026-12-12, as More Military Missions does). Often one in the client's
+        // own system (1.4.0, Places.homeChance); otherwise any within 12 + 3 x tier LY.
+        WeightedRandomPicker<MarketAPI> home = new WeightedRandomPicker<>(random);
         WeightedRandomPicker<MarketAPI> targets = new WeightedRandomPicker<>(random);
         float maxLY = 12f + 3f * tier.level;
         for (MarketAPI market : Global.getSector().getEconomy().getMarketsCopy()) {
             if (market.isHidden() || !market.isInEconomy() || market.isPlayerOwned() || market.getPrimaryEntity() == null) continue;
             if (market.getFaction() != origin.getFaction() || market.getSize() < 3) continue;
+            if (Misc.getStationIndustry(market) == null) continue;
             if (Misc.getDistanceLY(origin.getPrimaryEntity(), market.getPrimaryEntity()) > maxLY) continue;
             targets.add(market, market.getSize());
+            if (origin.getStarSystem() != null && market.getStarSystem() == origin.getStarSystem()) home.add(market, market.getSize());
         }
-        MarketAPI target = targets.pick();
+        boolean stayHome = random.nextFloat() < Places.homeChance(tier.level);
+        MarketAPI target = stayHome && !home.isEmpty() ? home.pick() : targets.pick();
         if (target == null) return null;
 
         String enemy = EnemyFleets.pickEnemy(tier.level, origin.getFaction(), true, random);

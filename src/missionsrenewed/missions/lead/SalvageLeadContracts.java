@@ -55,6 +55,9 @@ public final class SalvageLeadContracts {
                 && Places.pickPlanet(own, new Random(0)) != null) {
             return own;
         }
+        // From tier 2 the client's own system too, now and then (1.4.0).
+        StarSystemAPI home = Places.rollHomeSystem(origin, Places.homeChance(level), random);
+        if (home != null) return home;
         float minLY = level <= 1 ? 0f : level == 2 ? 4f : 6f;
         float maxLY = level <= 1 ? 6f : level == 2 ? 12f : 12f + 4f * level;
         StarSystemAPI system = Places.pickSystem(origin, minLY, maxLY, true, random);

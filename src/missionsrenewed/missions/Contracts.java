@@ -2,6 +2,7 @@ package missionsrenewed.missions;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
+import missionsrenewed.missions.assist.AssistContracts;
 import missionsrenewed.missions.combat.CombatContracts;
 import missionsrenewed.missions.conquest.ConquestContracts;
 import missionsrenewed.missions.defense.DefenseContracts;
@@ -29,6 +30,7 @@ public final class Contracts {
         if (!family.playable) return false;
         if (family == MissionFamily.INVESTMENT) return InvestmentContracts.canOffer(market);
         if (family == MissionFamily.CONQUEST) return ConquestContracts.canOffer(market);
+        if (family == MissionFamily.ASSIST) return AssistContracts.canOffer(market);
         return true;
     }
 
@@ -89,6 +91,8 @@ public final class Contracts {
                 return SalvageLeadContracts.build(origin, tier, random);
             case RETRIEVAL:
                 return RetrievalContracts.build(origin, tier, random);
+            case ASSIST:
+                return AssistContracts.build(origin, tier, random);
             default:
                 return null;
         }

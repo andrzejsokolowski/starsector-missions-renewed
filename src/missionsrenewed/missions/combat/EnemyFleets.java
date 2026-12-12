@@ -280,6 +280,42 @@ public final class EnemyFleets {
         return fleet;
     }
 
+    /**
+     * Keeps a waiting fleet out of other fleets' way: it ignores them and they ignore it, so patrols in a colonised
+     * system do not fight it before the player comes. It still sees the player.
+     */
+    public static void holdQuiet(CampaignFleetAPI fleet) {
+        fleet.getMemoryWithoutUpdate().set(MemFlags.FLEET_IGNORES_OTHER_FLEETS, true);
+        fleet.getMemoryWithoutUpdate().set(MemFlags.FLEET_IGNORED_BY_OTHER_FLEETS, true);
+        fleet.getMemoryWithoutUpdate().set(MemFlags.FLEET_DO_NOT_IGNORE_PLAYER, true);
+    }
+
+    /** Ends holdQuiet: the fleet sees and is seen by everyone again. */
+    public static void wake(CampaignFleetAPI fleet) {
+        fleet.getMemoryWithoutUpdate().unset(MemFlags.FLEET_IGNORES_OTHER_FLEETS);
+        fleet.getMemoryWithoutUpdate().unset(MemFlags.FLEET_IGNORED_BY_OTHER_FLEETS);
+        fleet.getMemoryWithoutUpdate().unset(MemFlags.FLEET_DO_NOT_IGNORE_PLAYER);
+    }
+
+    /**
+     * A fleet of the client's own faction for assist contracts, built as contract enemies are (base-game ships only up
+     * to BASE_GAME_MAX_TIER, trimmed to the DP asked for) but friendly: no hostility flags. It never jumps away and
+     * fights to the last. Null when it cannot be built.
+     */
+    public static CampaignFleetAPI buildFriendly(String factionId, int tier, float deployment, SectorEntityToken anchor, Random random) {
+        CampaignFleetAPI fleet;
+        try {
+            fleet = generated(factionId, tier, deployment, anchor, false, random);
+        } catch (RuntimeException e) {
+            Global.getLogger(EnemyFleets.class).error("Missions - Renewed: could not build a friendly " + factionId + " fleet", e);
+            return null;
+        }
+        if (fleet == null || fleet.isEmpty()) return null;
+        fleet.getMemoryWithoutUpdate().set(MemFlags.MEMORY_KEY_NO_JUMP, true);
+        fleet.getMemoryWithoutUpdate().set(MemFlags.FLEET_FIGHT_TO_THE_LAST, true);
+        return fleet;
+    }
+
     /** Sends a gathering fleet at its target for `days`. */
     public static void startAttack(CampaignFleetAPI fleet, SectorEntityToken target, float days) {
         fleet.getMemoryWithoutUpdate().unset(MemFlags.FLEET_IGNORES_OTHER_FLEETS);

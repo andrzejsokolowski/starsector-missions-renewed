@@ -79,6 +79,41 @@ public final class Places {
         return uncolonisedOnly ? null : any.pick();
     }
 
+    /**
+     * Chance by tier that a fight or a find the mod places itself lies in the bar's own star system (author,
+     * 2026-12-12: "I really like those that don't make you travel"): 70 percent at tiers 0-1, 50 at 2-3, 35 at 4-5,
+     * 25 at 6-7.
+     */
+    private static final float[] HOME_CHANCE = {0.7f, 0.7f, 0.5f, 0.5f, 0.35f, 0.35f, 0.25f, 0.25f};
+
+    public static float homeChance(int tier) {
+        return HOME_CHANCE[Math.max(0, Math.min(HOME_CHANCE.length - 1, tier))];
+    }
+
+    /** Whether the bar's own system can hold a contract: usable, not a story system, with a planet. */
+    public static boolean homeUsable(MarketAPI origin) {
+        StarSystemAPI own = origin.getStarSystem();
+        return own != null && usable(own) && contractSafe(own) && pickPlanetCount(own) > 0;
+    }
+
+    /** The bar's own system with the given chance, when it can hold a contract; otherwise null. */
+    public static StarSystemAPI rollHomeSystem(MarketAPI origin, float chance, Random random) {
+        boolean hit = random.nextFloat() < chance;
+        return hit && homeUsable(origin) ? origin.getStarSystem() : null;
+    }
+
+    /** A planet without a colony, or any planet when every one is settled. Never a star. Null when there is none. */
+    public static SectorEntityToken pickQuietPlanet(StarSystemAPI system, Random random) {
+        WeightedRandomPicker<SectorEntityToken> quiet = new WeightedRandomPicker<>(random);
+        for (PlanetAPI planet : system.getPlanets()) {
+            if (planet.isStar()) continue;
+            MarketAPI market = planet.getMarket();
+            if (market == null || !market.isInEconomy()) quiet.add(planet);
+        }
+        if (!quiet.isEmpty()) return quiet.pick();
+        return pickPlanet(system, random);
+    }
+
     private static int pickPlanetCount(StarSystemAPI system) {
         int count = 0;
         for (PlanetAPI planet : system.getPlanets()) {

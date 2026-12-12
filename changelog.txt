@@ -1,3 +1,11 @@
+Version 1.4.0 (2026-12-12)
+- New job type: assist. Fight alongside a fleet of the client's faction: join it to attack an enemy fleet, or stand with it while an enemy fleet attacks. Mostly in the system you are in. If the client's fleet is destroyed while the enemy still stands, the contract fails.
+- Combat, defense, salvage leads, retrievals and famous ship derelicts (tiers 0 to 2) often happen in the system you are in: 70 percent of the time at tiers 0 and 1, 50 at tiers 2 and 3, 35 at tiers 4 and 5, 25 at tiers 6 and 7.
+- Fleets waiting for you in a colonised system keep out of the patrols' way until you come close.
+- Defense contracts are only offered for markets with a station.
+- Defense attackers move when you come near the market, not as soon as you enter the system.
+- LunaLib: Assist switch and Assist pay multiplier.
+
 Version 1.3.0 (2026-12-12)
 - Jobs that send you across hyperspace now pay for the trip: trip money per light year to the job, the way back included (500 at tier 0, 1,000 at tier 1, 1,500 at tier 2, up to 15,000 at tier 7). The terms show how much of the pay it is. Salvage leads get it as extra salvage in the field.
 - Hauling, fuel runs, crew transport, contributions and garrison duty at tiers 0 and 1 go to another market in the same star system when one takes the job, otherwise to the nearest within 6 light years. Tier 2 goes up to 8 light years.

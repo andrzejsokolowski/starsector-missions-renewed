@@ -45,6 +45,8 @@ public class CombatContract extends ContractIntel implements FleetEventListener 
     private float startDeployment;
     private boolean playerFought;
     private boolean spawnFailed;
+    /** True while the fleet keeps out of other fleets' way (in a colonised system, until the player comes close). */
+    private boolean waiting;
 
     CombatContract(int tier, PersonAPI client, MarketAPI origin, SectorEntityToken anchor, String enemyKey, int fleetPoints,
                    long seed, int advance, int onSuccess, int penalty, float durationDays) {
@@ -102,6 +104,25 @@ public class CombatContract extends ContractIntel implements FleetEventListener 
         startDeployment = Math.max(1f, EnemyFleets.deployment(fleet));
         fleet.addEventListener(this);
         Misc.makeImportant(fleet, IMPORTANT_REASON);
+        // In a colonised system the patrols would get to it first: it keeps to itself until the player comes close.
+        if (fleet.getStarSystem() != null && !Places.uncolonised(fleet.getStarSystem())) {
+            EnemyFleets.holdQuiet(fleet);
+            waiting = true;
+        }
+    }
+
+    /** Distance at which a target waiting in a colonised system stops keeping to itself. */
+    private static final float WAKE_RANGE = 3000f;
+
+    @Override
+    protected void advanceImpl(float amount) {
+        super.advanceImpl(amount);
+        if (!waiting || !isActive() || fleet == null || fleet.getContainingLocation() == null) return;
+        CampaignFleetAPI player = Global.getSector().getPlayerFleet();
+        if (player == null || player.getContainingLocation() != fleet.getContainingLocation()) return;
+        if (Misc.getDistance(player.getLocation(), fleet.getLocation()) > WAKE_RANGE) return;
+        waiting = false;
+        EnemyFleets.wake(fleet);
     }
 
     @Override

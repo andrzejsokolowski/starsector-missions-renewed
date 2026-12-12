@@ -32,9 +32,11 @@ public final class CombatContracts {
     public static CombatContract build(MarketAPI origin, Tier tier, Random random) {
         String enemy = EnemyFleets.pickEnemy(tier.level, origin.getFaction(), random);
         if (enemy == null) return null;
-        StarSystemAPI system = Places.pickSystem(origin, 2f, 8f + 3f * tier.level, false, random);
+        // Often in the client's own system (1.4.0), more often at low tiers; otherwise 2 to 8 + 3 x tier LY away.
+        StarSystemAPI system = Places.rollHomeSystem(origin, Places.homeChance(tier.level), random);
+        if (system == null) system = Places.pickSystem(origin, 2f, 8f + 3f * tier.level, false, random);
         if (system == null) return null;
-        SectorEntityToken anchor = Places.pickPlanet(system, random);
+        SectorEntityToken anchor = Places.pickQuietPlanet(system, random);
         if (anchor == null) return null;
 
         float share = payShare(tier.level);

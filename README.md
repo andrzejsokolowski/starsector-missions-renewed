@@ -44,8 +44,8 @@ Requires LunaLib.
 - **Expedition**: haul supplies to a camp at a planet in an uncolonised system. Fly close to the planet to
   deliver. Something may be waiting there; the terms say who is taking an interest in the route and how much
   ("Pirate interest: Severe").
-- **Defense**: a fleet is gathering outside a market of the client's faction. It attacks when you arrive in
-  the system. Destroy it, or leave it with a quarter of its strength. The market's station fights with you.
+- **Defense**: a fleet is gathering outside a market of the client's faction that has a station. It attacks when
+  you come near the market. Destroy it, or leave it with a quarter of its strength. The station fights with you.
   The offer shows a glimpse of the fleet.
 - **Famous ship lead**: pay for the location of one named warship. Every warship in the game is sorted by price
   into 8 equal groups, tier 0 the cheapest and tier 7 the most expensive, and the ship is drawn from its tier's
@@ -69,7 +69,17 @@ Requires LunaLib.
   mods' too) from tier 5, rarely an Omega core at tier 7. Higher tiers send you further, with stronger guards.
   Hand the items over at the client's mission board for the pay, or keep them and pay their worth as the
   penalty. Sites, items and AI core worth are in data/config/missions_renewed/retrieval.json.
+- **Assist**: fight alongside a fleet of the client's faction. Either the client's fleet waits for you near a
+  planet and attacks an enemy fleet the moment you join it, or it holds near a planet while an enemy fleet circles
+  out of range and strikes when you arrive. Beat the enemy with them. If the client's fleet is destroyed while the
+  enemy still stands, the contract fails. Mostly in the system you are in. The offer shows the enemy fleet and the
+  size of your side.
 - Clients you satisfy may offer to become contacts, more often at higher tiers.
+- Fights and finds the mod places itself often happen in the system you are in: combat, defense, salvage leads,
+  retrievals and, at tiers 0 to 2, famous ship derelicts. 70 percent of the time at tiers 0 and 1, 50 at 2 and 3,
+  35 at 4 and 5, 25 at 6 and 7, when the system can hold the job. Fleets waiting in a colonised system keep out
+  of the patrols' way until you come close.
+- Defense contracts are only for markets with a station. The attackers move when you come near the market.
 
 ## Tiers
 

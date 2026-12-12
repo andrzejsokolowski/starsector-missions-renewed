@@ -40,7 +40,12 @@ public enum MissionFamily {
      * Salvage an item (AI cores, colony items, rarely an Omega core) from a cache or derelict station and bring it back
      * to the client, or keep it and pay the penalty (MSR-32). Scales with the item and the guards.
      */
-    RETRIEVAL("retrieval", true);
+    RETRIEVAL("retrieval", true),
+    /**
+     * Fight alongside a fleet of the client's faction: attack an enemy fleet with it, or help it hold against one
+     * (1.4.0). Mostly in the client's own system. Scales with DP.
+     */
+    ASSIST("assist", true);
 
     /** The name shown in the bar and in the contract text. */
     public final String displayName;

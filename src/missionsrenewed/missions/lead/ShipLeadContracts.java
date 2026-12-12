@@ -47,7 +47,11 @@ public final class ShipLeadContracts {
         // instead, never a failed lead.
         String flagshipEscort = flagship ? EnemyFleets.pickFamousShipHolder(tier.level, random) : null;
         if (flagshipEscort == null) flagship = false;
-        StarSystemAPI system = Places.pickSystem(origin, 4f, 10f + 4f * tier.level, false,
+        // A derelict at tiers 0 to 2 may lie in the client's own system (1.4.0). Higher tiers keep to their rule that
+        // something dangerous killed the ship; a famous flagship's fleet never waits in a patrolled system.
+        StarSystemAPI system = !flagship && tier.level <= 2
+                ? Places.rollHomeSystem(origin, Places.homeChance(tier.level), random) : null;
+        if (system == null) system = Places.pickSystem(origin, 4f, 10f + 4f * tier.level, false,
                 flagship ? 1f : dangerWeight(tier.level), random);
         // Nothing in range (an out-of-the-way market): look further rather than fail the lead.
         if (system == null) system = Places.pickSystem(origin, 4f, 80f, false, flagship ? 1f : dangerWeight(tier.level), random);

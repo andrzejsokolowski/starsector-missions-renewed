@@ -217,6 +217,28 @@ runs the checks and writes `MissionsRenewed.zip` in this folder. Mod id `mission
   restores them (priority and timestamps too). The source mod comes from the ship_data.csv row, so a base-game hull
   a mod rewrites (Onslaught, Paragon, Doom in the author's list) counts as modded; none is a low tier ship. `pickEnemy` and
   `pickFamousShipHolder(tier, ...)` skip factions with fewer than 3 base-game hulls at tiers 0-2 (Legio Infernalis).
+- In-system jobs (1.4.0, author 2026-12-12: "I really like those that don't make you travel"): `Places.homeChance`
+  by tier (0.7, 0.7, 0.5, 0.5, 0.35, 0.35, 0.25, 0.25) and `Places.rollHomeSystem` (the bar's system when usable,
+  contractSafe and with a planet) are tried first by combat, defense (a same-system market with a station),
+  salvage leads and retrievals from tier 2 (tiers 0-1 already stay home), famous ship derelicts at tiers 0-2 only
+  (higher tiers keep the dangerous-system rule; flagship leads never), and assist (0.8). Hauling, contributions,
+  expeditions, raids and conquest are travel jobs by design. Combat targets in a colonised system get
+  `EnemyFleets.holdQuiet` (ignore / ignored by other fleets, still see the player) until the player is within
+  3000 units, so patrols do not void the contract. `Places.pickQuietPlanet` (moved from RetrievalContracts) prefers
+  planets without a colony.
+- Defense (1.4.0): only markets with `Misc.getStationIndustry` (author, as More Military Missions); the attack starts
+  when the player is within 3000 units of the market or the attackers (was: entering the system, which started an
+  in-system defense while the player was still docked).
+- `assist/` (1.4.0, MSR ticket "Mission type: assist"): `AssistContract` ATTACK (enemy orbits a quiet planet, the
+  client's fleet holds 2600 units out on the side facing the client's market) or DEFEND (client's fleet orbits, enemy
+  holds 2600 out). Both `holdQuiet` until the player is within 1600 units of either, then `wake` and the attacker
+  INTERCEPTs the other. Enemy 110-140 percent of the tier's DP from `pickEnemy(..., mustBeHostile)`, client's fleet
+  40-70 percent of the enemy from `EnemyFleets.buildFriendly` (generated, no hostility flags). Done: enemy destroyed or
+  at a quarter of its DP after the player fought it. Failed: client's fleet wiped out while the enemy stands
+  (`friendlyLost`, settled on the next update so a battle that beats both sides completes), or the deadline. Void:
+  enemy beaten without the player, or gone. Pay as combat (`CombatContracts.payShare`) plus trip money; advance 10,
+  penalty 25 percent. `AssistContracts.canOffer`: not at player colonies, the faction has ships. 80 percent in the
+  bar's system, else 2 to 6 + 3 x tier LY.
 - Escape (1.3.0, a player on Discord): `OfferScreen.escapeTo` puts KEY_ESCAPE on Leave and on every Back option of the
   board and its sub-screens.
 - `src/missionsrenewed/Settings` - LunaLib reads with defaults. `payMult(family)` (`mr_pay_<type>`) scales the money of

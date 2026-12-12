@@ -228,6 +228,9 @@ public final class RetrievalContracts {
         if (level <= 1 && own != null && Places.usable(own) && Places.contractSafe(own) && pickQuietPlanet(own, new Random(0)) != null) {
             return own;
         }
+        // From tier 2 the client's own system too, now and then (1.4.0).
+        StarSystemAPI home = Places.rollHomeSystem(origin, Places.homeChance(level), random);
+        if (home != null) return home;
         float danger = level >= 5 ? 3f : 1f;
         float minLY = level <= 1 ? 0f : 4f;
         float maxLY = level <= 1 ? 6f : 8f + 3f * level;
@@ -236,16 +239,8 @@ public final class RetrievalContracts {
         return system;
     }
 
-    /** A planet without a colony, or any planet when every one is settled. Never a star. */
     private static SectorEntityToken pickQuietPlanet(StarSystemAPI system, Random random) {
-        WeightedRandomPicker<SectorEntityToken> quiet = new WeightedRandomPicker<>(random);
-        for (PlanetAPI planet : system.getPlanets()) {
-            if (planet.isStar()) continue;
-            MarketAPI market = planet.getMarket();
-            if (market == null || !market.isInEconomy()) quiet.add(planet);
-        }
-        if (!quiet.isEmpty()) return quiet.pick();
-        return Places.pickPlanet(system, random);
+        return Places.pickQuietPlanet(system, random);
     }
 
     /** What the items are worth for the "kept" penalty: the worth table for commodities, base price for specials. */
