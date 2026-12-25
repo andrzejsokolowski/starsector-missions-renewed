@@ -13,6 +13,7 @@ import com.fs.starfarer.api.util.WeightedRandomPicker;
 import missionsrenewed.Settings;
 import missionsrenewed.missions.MissionFamily;
 import missionsrenewed.missions.Places;
+import missionsrenewed.missions.PlainItems;
 import missionsrenewed.missions.hauling.HaulingContract;
 import missionsrenewed.tiers.Tier;
 
@@ -203,7 +204,7 @@ public final class DeliveryContracts {
     private static String pickColonyItem(int reward, Random random) {
         WeightedRandomPicker<String> items = new WeightedRandomPicker<>(random);
         for (SpecialItemSpecAPI spec : Global.getSettings().getAllSpecialItemSpecs()) {
-            if (!spec.hasTag("colony_item")) continue;
+            if (!spec.hasTag("colony_item") || !PlainItems.isPlain(spec.getId())) continue;
             float value = spec.getBasePrice();
             if (value <= 0f || value > reward / 1.5f || value < reward / 6f) continue;
             items.add(spec.getId());

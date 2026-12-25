@@ -15,6 +15,7 @@ import com.fs.starfarer.api.util.WeightedRandomPicker;
 import missionsrenewed.Settings;
 import missionsrenewed.missions.MissionFamily;
 import missionsrenewed.missions.Places;
+import missionsrenewed.missions.PlainItems;
 import missionsrenewed.missions.combat.EnemyFleets;
 import missionsrenewed.tiers.Tier;
 
@@ -144,6 +145,7 @@ public final class RetrievalContracts {
                 float value = entry.worth >= 0f ? entry.worth : RetrievalTable.commodityWorth(entry.id);
                 if (value > 0f) result.add(new Candidate(RetrievalContract.COMMODITY + entry.id, value, entry.weight));
             } else if ("special".equals(entry.type)) {
+                if (!PlainItems.isPlain(entry.id)) continue;
                 float value = entry.worth >= 0f ? entry.worth : RetrievalTable.specialWorth(entry.id);
                 if (value > 0f) result.add(new Candidate(RetrievalContract.SPECIAL + entry.id, value, entry.weight));
             } else {
@@ -151,6 +153,7 @@ public final class RetrievalContracts {
                 List<SpecialItemSpecAPI> modded = new ArrayList<>();
                 for (SpecialItemSpecAPI spec : Global.getSettings().getAllSpecialItemSpecs()) {
                     if (!spec.hasTag("colony_item") || spec.hasTag("no_drop") || spec.getBasePrice() <= 0f) continue;
+                    if (!PlainItems.isPlain(spec.getId())) continue;
                     (VANILLA_COLONY_ITEMS.contains(spec.getId()) ? vanilla : modded).add(spec);
                 }
                 // Other mods' colony items share moddedColonyShare of the entry's weight, so a big mod list does not

@@ -1,3 +1,6 @@
+Version 1.4.3 (2026-12-25)
+- Retrieval and contribution contracts no longer ask for items that carry their own data, such as Industrial Evolution's Variable Production Chips, Packages and Suites. Those contracts could not be finished.
+
 Version 1.4.2 (2026-12-12)
 - Boards now spread contracts evenly over your tier and the tiers one above and one below. Tiers two away come about a third as often, three or more away almost never. 1.4.1 put about half of all contracts at your exact tier.
 - Only warships count toward your fleet's strength. Freighters, tankers and other civilian ships no longer push boards to higher tiers.

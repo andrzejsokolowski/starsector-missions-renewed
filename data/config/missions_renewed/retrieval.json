@@ -36,6 +36,7 @@
 	#   { "commodity": "<id>", ... }        an AI core or any other commodity (needs a worth above)
 	#   { "special": "<id>", "worth": n, ... } one special item
 	#   { "colonyItems": true, ... }        every colony item of every loaded mod (tag colony_item, not no_drop),
+	#                                       except those that carry their own data (Industrial Evolution's VPCs),
 	#                                       the entry's weight shared among them
 	# with minTier, maxTier, weight, and optionally "mod": "<mod id>" (the entry is used only when that mod is on).
 	"items": [

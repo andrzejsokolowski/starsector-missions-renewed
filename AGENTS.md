@@ -172,7 +172,8 @@ runs the checks and writes `MissionsRenewed.zip` in this folder. Mod id `mission
     extra salvage (`BaseSalvageSpecial.addExtraSalvage`), plus a few extra drop rolls from tier 4. Items: a main piece
     worth at least min(25 percent of the rolled value, 200k) first, then random fill up to maxItems; other mods' colony
     items share 15 percent of a colony entry's weight (base game items told apart by id, because Animated Items
-    re-registers them); tier 7 is an Omega core alone 15 percent of the time at 1.5x pay. No modded sites ship: every
+    re-registers them). Items that carry their own data (IndEvo's VPCs: which goods they make) are never asked for,
+    here or in contributions (`missions/PlainItems`, 1.4.3): a contract names an item by id only. Tier 7 is an Omega core alone 15 percent of the time at 1.5x pay. No modded sites ship: every
     salvage site in the author's mod list belongs to its mod's own story or setup (Ship Mastery concealed stations,
     Jaydee's siphon station, Trails' strange station, Unthemed Weapons caches; RAT relics are not salvage at all).
     The contract is an `ExtraSalvageShownListener`: the game reports when the loot screen shows the items, then
