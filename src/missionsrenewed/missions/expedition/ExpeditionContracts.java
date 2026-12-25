@@ -9,6 +9,7 @@ import com.fs.starfarer.api.impl.campaign.ids.Commodities;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.ids.Ranks;
 import missionsrenewed.Settings;
+import missionsrenewed.missions.Hassle;
 import missionsrenewed.missions.Places;
 import missionsrenewed.missions.combat.EnemyFleets;
 import missionsrenewed.tiers.Tier;
@@ -41,8 +42,6 @@ public final class ExpeditionContracts {
         SectorEntityToken planet = Places.pickPlanet(system, random);
         if (planet == null) return null;
 
-        int trip = Places.tripPay(tier, Places.lightYears(origin.getPrimaryEntity(), planet),
-                missionsrenewed.missions.MissionFamily.EXPEDITION);
         int reward = Places.roundTo(tier.rollReward(random) * DISTANCE_BONUS * Settings.rewardMult(), 500);
         String good = GOODS[random.nextInt(GOODS.length)];
         float price = Global.getSettings().getCommoditySpec(good).getBasePrice();
@@ -50,8 +49,11 @@ public final class ExpeditionContracts {
         if (units < 10) return null;
 
         // The cargo comes from the reward, the money from the reward times the LunaLib pay setting.
-        int pay = Places.roundTo(reward * Settings.payMult(missionsrenewed.missions.MissionFamily.EXPEDITION), 500) + trip;
+        int pay = Places.roundTo(reward * Settings.payMult(missionsrenewed.missions.MissionFamily.EXPEDITION), 500);
         int advance = Places.roundTo(pay * ADVANCE_SHARE, 500);
+        int hassle = Hassle.pay(tier, Places.lightYears(origin.getPrimaryEntity(), planet), Hassle.Room.CARGO, units,
+                missionsrenewed.missions.MissionFamily.EXPEDITION);
+        pay += hassle;
         int penalty = Places.roundTo(Math.max(pay * MIN_PENALTY_SHARE, advance + price * units), 500);
         float days = (float) Math.ceil(Places.tripDays(origin.getPrimaryEntity().getLocationInHyperspace(),
                 system.getLocation()) * 2f + 40f);
@@ -67,7 +69,7 @@ public final class ExpeditionContracts {
         client.setPostId(Ranks.POST_ENTREPRENEUR);
         ExpeditionContract contract = new ExpeditionContract(tier.level, client, origin, planet, good, units, chance, ambush, enemy,
                 ambushPoints, random.nextLong(), advance, pay - advance, penalty, Math.max(40f, days));
-        contract.withTripPay(trip);
+        contract.withHassle(hassle);
         return contract;
     }
 }

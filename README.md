@@ -11,8 +11,7 @@ Requires LunaLib.
   1 to 5 contracts by market size, each with its own tier and job type, for example "Tier 5 hauling":
   1 or 2 at size 4 and 5, 2 or 3 at size 6, 3 or 4 at size 7, 4 or 5 at size 8, always 5 at size 9 and up.
   Size 3 markets rarely have a board, with 1 contract. Smaller markets have none. Ship hand-overs are on the board too.
-- Tiers are random, but lean a little toward the tier that fits you: a blend of your fleet's DP (50%), colony
-  income (30%) and credits (20%).
+- Tiers are random, but keep to the tier that fits you, and each job type looks at what it needs (see "Your tier").
 - Each contract pays an advance when you sign and the rest on completion. Missing the deadline or
   abandoning the contract charges a penalty, even if that leaves you in debt, and costs reputation with
   the client's faction.
@@ -81,6 +80,22 @@ Requires LunaLib.
   of the patrols' way until you come close.
 - Defense contracts are only for markets with a station. The attackers move when you come near the market.
 
+## Your tier
+
+| Job | Your tier comes from |
+| --- | --- |
+| Hauling | Cargo space |
+| Fuel run | Fuel tanks |
+| Crew transport | Crew quarters beyond the crew your ships need |
+| Marine operation | Marines aboard, and half of the room for more |
+| Investment | Credits 80%, colony income 20% |
+| Contribution | Cargo space 50%, credits 50% |
+| Expedition | Cargo space 70%, warships 30% |
+| Combat, defense, assist, conquest | Warships 90%, colony income 5%, credits 5% |
+| Ship leads, ship deals, salvage leads, retrievals | Warships 50%, colony income 30%, credits 20% (LunaLib) |
+
+Space is the total, not what is free right now. Warships count by DP; civilian and mothballed ships do not.
+
 ## Tiers
 
 | Tier | Pay | Hauling cargo | Enemy fleet | Fuel | Workers | Investment stake |
@@ -94,15 +109,20 @@ Requires LunaLib.
 | 6 | 700k to 1.5M | 13,000 to 24,000 | about 400 DP | 4,500 to 6,500 | 2,500 to 3,500 | 500k to 1.2M |
 | 7 | 3M to 4M | 24,000 to 40,000 | about 500 DP | 6,500 to 10,000 | 3,500 to 5,000 | 2M to 3M |
 
-| Tier | Trip money per light year |
+| Tier | Hassle money per light year |
 | --- | --- |
 | 0 / 1 / 2 | 500 / 1,000 / 1,500 |
 | 3 / 4 / 5 | 3,000 / 5,000 / 8,000 |
 | 6 / 7 | 10,000 / 15,000 |
 
-Every job that sends you across hyperspace adds trip money to its pay, by the light years from the client to
-the job, the way back included: enough for a fleet of that tier's fuel and supplies, with some left over. Jobs
-inside the client's own star system get none. Salvage leads put it into the field as extra salvage.
+Hassle is the distance you travel and the capacity a job needs. The bigger the hassle, the bigger the payout, on
+top of the job's own pay ("Additional money for hassle level" in the terms).
+
+- Distance: the table above, by the light years from the client to the job, the way back included. Nothing inside
+  the client's own star system. Salvage leads put it into the field as extra salvage.
+- Capacity: 30 credits per unit of cargo, 50 per unit of fuel, 90 per worker or marine, whatever the goods are
+  worth. Loads above 7,000 cargo, 3,000 fuel or 1,600 people get a lower rate per unit, down to half; a bigger load never pays
+  less.
 
 At tiers 0 and 1, hauling, fuel runs, crew transport, contributions and garrison duty go to another market in
 the client's star system when one takes the job, otherwise to the nearest within 6 light years; tier 2 goes up
@@ -113,7 +133,7 @@ Up to tier 2, every enemy, guard and scavenger fleet uses only base-game ships f
 modded ship that is far stronger than its DP (a mod can add its ships to the pirates' or scavengers' list)
 never shows up in a low tier job. From tier 3, modded ships the faction knows appear again.
 
-Hauling, fuel runs and crew transport pay a third of the tier's pay: they rarely go wrong. LunaLib has a pay
+Hauling, fuel runs and crew transport pay a third of the tier's pay plus the hassle money: they rarely go wrong. LunaLib has a pay
 multiplier for each job type, on top of the reward multiplier. It changes the money only, not the cargo or
 marines a job asks for. Combat pays the
 full amount up to tier 3, then 75 percent at tier 4, 60 at tier 5, 50 at tier 6 and 40 at tier 7 (1.2M to 1.6M).
@@ -128,8 +148,9 @@ the table says.
 - Chance of a mission board per bar.
 - Focus on your tier: how closely boards keep to the tier that fits you. Your tier and the tiers one above and
   below are always equally likely; at the default (7) tiers two away come about a third as often and three or more
-  away almost never. 0 makes the tier roll fully random. Only warships count toward your fleet's strength.
-- Your strength: how much fleet DP, colony income and credits each count toward the tier that fits you.
+  away almost never. 0 makes the tier roll fully random.
+- Your strength: how much warship DP, colony income and credits each count toward the tier of ship leads, ship
+  deals, salvage leads and retrievals.
 - Lowest and highest tier: bars only offer contracts in this range.
 - Proving yourself (on by default): tiers open two at a time (a setting). Tiers 0 and 1 are open from the
   start; 3 contracts (a setting) of tier 0 or higher open 2 and 3, 3 of tier 2 or higher open 4 and 5, 3 of

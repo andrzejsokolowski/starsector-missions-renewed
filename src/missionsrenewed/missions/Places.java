@@ -152,18 +152,6 @@ public final class Places {
         return Misc.getRoundedValueMaxOneAfterDecimal(Misc.getDistanceLY(from, to)) + " light years away";
     }
 
-    /**
-     * What a job adds to its pay for the trip (author, 2026-12-12: hyperspace costs fuel, and the pay should show it):
-     * the tier's tripPay per light year, which covers the way back too, scaled by the money settings. Nothing for a job
-     * inside the client's own system.
-     */
-    public static int tripPay(missionsrenewed.tiers.Tier tier, float lightYears, MissionFamily family) {
-        float value = lightYears * tier.tripPayPerLY * missionsrenewed.Settings.rewardMult()
-                * missionsrenewed.Settings.payMult(family);
-        if (lightYears < 0.5f || value < 250f) return 0;
-        return roundTo(value, 500);
-    }
-
     /** "Askonia" for a planet's system, or the entity's own name in hyperspace. */
     public static String systemName(SectorEntityToken entity) {
         if (entity.getStarSystem() == null) return entity.getName();

@@ -61,7 +61,7 @@ public abstract class ContractIntel extends BaseIntelPlugin {
     protected final int penalty;
     protected final float durationDays;
 
-    /** The part of advance + payment that pays for the trip (Places.tripPay). 0 inside one system and on older saves. */
+    /** The hassle money (Hassle.pay), part of onSuccess. The name is from 1.3.0, when it only paid for the trip; saves hold it. */
     protected int tripPay = 0;
 
     protected State state = State.ACTIVE;
@@ -94,20 +94,25 @@ public abstract class ContractIntel extends BaseIntelPlugin {
         return state == State.ACTIVE && !isEnding() && !isEnded();
     }
 
-    /** Records how much of the pay is for the trip, for the terms box. Returns this contract. */
-    public ContractIntel withTripPay(int credits) {
+    /** Records how much of onSuccess is hassle money, for the terms box. Returns this contract. */
+    public ContractIntel withHassle(int credits) {
         this.tripPay = Math.max(0, credits);
         return this;
     }
 
-    public int getTripPay() {
+    public int getHassle() {
         return tripPay;
     }
 
-    /** The terms line for the trip part of the pay; nothing when there is none. */
-    protected void addTripPayLine(TooltipMakerAPI info) {
+    /** What completion pays without the hassle money, which has its own terms line. */
+    protected int paymentWithoutHassle() {
+        return Math.max(0, onSuccess - tripPay);
+    }
+
+    /** The terms line for the hassle money; nothing when there is none. */
+    protected void addHassleLine(TooltipMakerAPI info) {
         if (tripPay <= 0) return;
-        info.addPara("Includes %s for fuel and supplies on the trip", 0f, Misc.getHighlightColor(), Misc.getDGSCredits(tripPay));
+        info.addPara("Additional money for hassle level: %s", 0f, Misc.getHighlightColor(), Misc.getDGSCredits(tripPay));
     }
 
     public int getTier() {
@@ -463,8 +468,8 @@ public abstract class ContractIntel extends BaseIntelPlugin {
         Color h = Misc.getHighlightColor();
         Color bad = Misc.getNegativeHighlightColor();
         info.addPara("Advance on signing: %s", pad, h, Misc.getDGSCredits(advance));
-        info.addPara("Payment on completion: %s", 0f, h, Misc.getDGSCredits(onSuccess));
-        addTripPayLine(info);
+        info.addPara("Payment on completion: %s", 0f, h, Misc.getDGSCredits(paymentWithoutHassle()));
+        addHassleLine(info);
         info.addPara("Contract failed: %s", 0f, bad, Misc.getDGSCredits(penalty));
     }
 

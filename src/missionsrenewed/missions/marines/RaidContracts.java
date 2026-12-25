@@ -11,6 +11,7 @@ import com.fs.starfarer.api.impl.campaign.rulecmd.salvage.MarketCMD;
 import com.fs.starfarer.api.util.Misc;
 import com.fs.starfarer.api.util.WeightedRandomPicker;
 import missionsrenewed.Settings;
+import missionsrenewed.missions.Hassle;
 import missionsrenewed.missions.MissionFamily;
 import missionsrenewed.missions.Places;
 import missionsrenewed.missions.delivery.DeliveryContracts;
@@ -52,9 +53,10 @@ public final class RaidContracts {
         if (target == null) return null;
         Industry industry = pickIndustry(target, random);
 
-        int trip = Places.tripPay(tier, Places.lightYears(origin.getPrimaryEntity(), target.getPrimaryEntity()), MissionFamily.MARINES);
-        int reward = Places.roundTo(tier.rollReward(random) * Settings.rewardMult() * Settings.payMult(MissionFamily.MARINES), 500) + trip;
+        int hassle = Hassle.pay(tier, Places.lightYears(origin.getPrimaryEntity(), target.getPrimaryEntity()), MissionFamily.MARINES);
+        int reward = Places.roundTo(tier.rollReward(random) * Settings.rewardMult() * Settings.payMult(MissionFamily.MARINES), 500);
         int advance = Places.roundTo(reward * ADVANCE_SHARE, 500);
+        reward += hassle;
         int penalty = Places.roundTo(reward * PENALTY_SHARE, 500);
         float days = (float) Math.ceil(Places.tripDays(origin.getPrimaryEntity().getLocationInHyperspace(),
                 target.getPrimaryEntity().getLocationInHyperspace()) * 2f + 45f);
@@ -64,7 +66,7 @@ public final class RaidContracts {
         client.setPostId(Ranks.POST_MARINE_SQUAD_LEADER);
         RaidContract contract = new RaidContract(tier.level, client, origin, target, industry, Math.round(MarketCMD.getDefenderStr(target)),
                 advance, reward - advance, penalty, Math.max(40f, days));
-        contract.withTripPay(trip);
+        contract.withHassle(hassle);
         return contract;
     }
 

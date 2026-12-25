@@ -182,8 +182,8 @@ runs the checks and writes `MissionsRenewed.zip` in this folder. Mod id `mission
     retrieved = advance + 40 percent of the pay; retrieved and kept (intel button or deadline) = advance + the
     items' worth. Tiers 0-1 use the client's own system when it can hold a contract; guards by tier from none to an
     anonymous `pickEnemy` fleet at 60-110 percent of the tier's DP.
-  - `MissionFamily.minTier` + `Contracts.canOffer(family, market, tier)`: the bar rolls the tier first, then the
-    types offered at it. Test mode greys out tiers below a type's minimum.
+  - `MissionFamily.minTier` + `Contracts.canOffer(family, market, tier)`: the bar draws the type first and skips it when the
+    tier drawn for it is below its minimum (1.5.0). Test mode greys out tiers below a type's minimum.
 - Completed contracts offer the client as a potential contact (`ContactIntel.addPotentialContact`).
 - Proving yourself (LunaLib `mr_proving`, default on, `mr_provingCount` default 3, `mr_provingStep` default 2,
   MSR-25): `tiers/Proving` counts completed contracts per tier in sector memory (`$missions_renewed_done_tier_<n>`).
@@ -205,15 +205,20 @@ runs the checks and writes `MissionsRenewed.zip` in this folder. Mod id `mission
 - The bar keeps each line's unsigned contract in market memory (`$missions_renewed_contract` for line 0,
   that key + the line number for the others) for the rest of the board's time, so looking twice shows the same
   terms. Signing marks only that line taken.
-- Trip money (1.3.0, author 2026-12-12: "anything in hyperspace makes it expensive in fuel to travel, and the
-  prices and rewards should reflect that"): `tiers.json` `tripPay` per light year (500, 1000, 1500, 3000, 5000,
-  8000, 10000, 15000; build checks it never drops), `Places.tripPay(tier, Places.lightYears(origin, target), family)`
-  (0 inside one system, times rewardMult and the type's payMult) is added to the pay of hauling, fuel runs, crew
-  transport, contributions, garrison, raids, combat, defense, expeditions and retrievals before advance and
-  penalty are taken from it, and stored with `ContractIntel.withTripPay` for the terms line "Includes X for fuel and
-  supplies on the trip" (`addTripPayLine`). Salvage leads add it to the field's loot. Ship leads, ship deals,
-  investments and conquest get none. Estimate behind the figures: DP/6 fuel per LY at 25, upkeep about DP supplies
-  a month at 100, burn 8 (0.8 LY a day), round trip: about 17 x fleet DP per LY.
+- Hassle money (1.5.0, author 2026-12-25: "The bigger the hassle, the bigger the payout ... Hassle is defined as
+  distance travelled, capacity needed"; replaces the 1.3.0 trip money). `missions/Hassle.pay(tier, ly, room, units,
+  family)`: `tiers.json` `tripPay` per light year (0 inside one system; build checks it never drops) plus credits per
+  unit of room: cargo 30, fuel 50, berths 90 (workers, marines), never the goods' worth. His figure: 2,000 cargo over
+  8 LY pays about 120k. Full rate up to the top of tier 4 (7,000 / 3,000 / 1,600 units), then level until half the
+  rate for the whole load is more. Times rewardMult and the type's payMult. Capacity counts for hauling, fuel runs,
+  crew transport, contributions (not colony items), garrison and expeditions; distance for those and raids, combat,
+  defense, assist and retrievals; salvage leads add the distance part to the loot. Ship leads, ship deals, investments and
+  conquest get none. The advance is a share of the base pay only; hassle money is part of `onSuccess`, stored with
+  `ContractIntel.withHassle` (field still `tripPay`, saves hold it) and shown as "Additional money for hassle level"
+  under a payment line without it. Penalties use the total.
+- Tier per job type (1.5.0, author 2026-12-25): `PlayerTier.forJob`. The board draws the type first, then the tier
+  around `estimate(family)`. Holds, tanks and berths are totals, not free room; berths leave out the ships' minimum
+  crew. The `mr_tierWeight*` blend below serves ship leads, ship deals, salvage leads and retrievals only.
 - Low tier distances (1.3.0): `DeliveryContracts` tiers 0-1 try markets in the client's own system first
   (`SAME_SYSTEM_MAX_TIER`), else 0 to 6 LY; tier 2 0 to 8 LY; from tier 3 3 to 10 + 4 x tier. Expeditions tiers 0-2:
   4 + 2t to 10 + 4t LY. Salvage leads tiers 0-1 own system (else up to 6 LY), tier 2 4 to 12 LY, all with an 80 LY
@@ -243,7 +248,7 @@ runs the checks and writes `MissionsRenewed.zip` in this folder. Mod id `mission
   40-70 percent of the enemy from `EnemyFleets.buildFriendly` (generated, no hostility flags). Done: enemy destroyed or
   at a quarter of its DP after the player fought it. Failed: client's fleet wiped out while the enemy stands
   (`friendlyLost`, settled on the next update so a battle that beats both sides completes), or the deadline. Void:
-  enemy beaten without the player, or gone. Pay as combat (`CombatContracts.payShare`) plus trip money; advance 10,
+  enemy beaten without the player, or gone. Pay as combat (`CombatContracts.payShare`) plus hassle money; advance 10,
   penalty 25 percent. `AssistContracts.canOffer`: not at player colonies, the faction has ships. 80 percent in the
   bar's system, else 2 to 6 + 3 x tier LY.
 - Escape (1.3.0, a player on Discord): `OfferScreen.escapeTo` puts KEY_ESCAPE on Leave and on every Back option of the

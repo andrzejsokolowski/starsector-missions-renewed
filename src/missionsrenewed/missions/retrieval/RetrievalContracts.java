@@ -13,6 +13,7 @@ import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.ids.Ranks;
 import com.fs.starfarer.api.util.WeightedRandomPicker;
 import missionsrenewed.Settings;
+import missionsrenewed.missions.Hassle;
 import missionsrenewed.missions.MissionFamily;
 import missionsrenewed.missions.Places;
 import missionsrenewed.missions.PlainItems;
@@ -57,9 +58,10 @@ public final class RetrievalContracts {
         }
         if (items.isEmpty()) return null;
 
-        int trip = Places.tripPay(tier, Places.lightYears(origin.getPrimaryEntity(), anchor), MissionFamily.RETRIEVAL);
-        int total = Places.roundTo(pay, 500) + trip;
+        int hassle = Hassle.pay(tier, Places.lightYears(origin.getPrimaryEntity(), anchor), MissionFamily.RETRIEVAL);
+        int total = Places.roundTo(pay, 500);
         int advance = Places.roundTo(total * ADVANCE_SHARE, 500);
+        total += hassle;
         int penalty = Places.roundTo(advance + total * PENALTY_SHARE, 500);
         // Keeping the salvaged items costs the advance plus what they are worth, never less than failing.
         int keepPenalty = Places.roundTo(Math.max(penalty, advance + worth(items)), 500);
@@ -107,7 +109,7 @@ public final class RetrievalContracts {
         RetrievalContract contract = new RetrievalContract(level, client, origin, anchor, site.id, site.kind, site.faction, items,
                 guards, guardKey, guardDeployment, random.nextLong(), advance, total - advance, penalty, keepPenalty,
                 Math.max(60f, days));
-        contract.withTripPay(trip);
+        contract.withHassle(hassle);
         return contract;
     }
 

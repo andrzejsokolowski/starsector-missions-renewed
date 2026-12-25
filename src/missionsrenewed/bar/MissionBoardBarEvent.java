@@ -370,7 +370,7 @@ public class MissionBoardBarEvent extends BaseBarEvent {
         }
     }
 
-    /** Rolls a board: the bar chance, then each line's own tier and job type, never the same pair twice. */
+    /** Rolls a board: the bar chance, then each line's own job type and tier, never the same pair twice. */
     private static String roll(Random random, MarketAPI market) {
         if (random.nextFloat() >= Settings.barChance()) return "none";
         int count = lineCount(market, random);
@@ -379,13 +379,17 @@ public class MissionBoardBarEvent extends BaseBarEvent {
         int minTier = Math.min(Settings.minTier(), maxTier);
         List<String> lines = new ArrayList<>();
         Set<String> seen = new HashSet<>();
-        for (int attempt = 0; attempt < count * 3 && lines.size() < count; attempt++) {
-            Tier tier = TierTable.pick(random, PlayerTier.estimate(), Settings.tierPull(), minTier, maxTier);
+        // The type first, then a tier that fits the player for that type (1.5.0). A tier below the type's lowest
+        // (conquest) skips the draw, so a weak fleet still rarely sees one.
+        List<MissionFamily> families = Contracts.offeredAt(market, maxTier);
+        families.removeIf(family -> !Settings.jobEnabled(family));
+        if (families.isEmpty()) return "none";
+        for (int attempt = 0; attempt < count * 5 && lines.size() < count; attempt++) {
+            MissionFamily family = families.get(random.nextInt(families.size()));
+            Tier tier = TierTable.pick(random, PlayerTier.estimate(family), Settings.tierPull(), minTier, maxTier);
             if (tier == null) break;
-            List<MissionFamily> families = Contracts.offeredAt(market, tier.level);
-            families.removeIf(family -> !Settings.jobEnabled(family));
-            if (families.isEmpty()) continue;
-            String line = tier.level + "|" + families.get(random.nextInt(families.size())).name();
+            if (tier.level < family.minTier) continue;
+            String line = tier.level + "|" + family.name();
             if (seen.add(line)) lines.add(line);
         }
         return lines.isEmpty() ? "none" : String.join(";", lines);

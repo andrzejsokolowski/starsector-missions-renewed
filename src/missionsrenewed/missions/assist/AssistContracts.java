@@ -8,6 +8,7 @@ import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.ids.Ranks;
 import missionsrenewed.Settings;
+import missionsrenewed.missions.Hassle;
 import missionsrenewed.missions.MissionFamily;
 import missionsrenewed.missions.Places;
 import missionsrenewed.missions.combat.CombatContracts;
@@ -57,10 +58,11 @@ public final class AssistContracts {
         int enemyDeployment = Math.max(6, Math.round(strength * (1.1f + 0.3f * random.nextFloat())));
         int friendlyDeployment = Math.max(6, Math.round(enemyDeployment * (0.4f + 0.3f * random.nextFloat())));
 
-        int trip = Places.tripPay(tier, Places.lightYears(origin.getPrimaryEntity(), anchor), MissionFamily.ASSIST);
+        int hassle = Hassle.pay(tier, Places.lightYears(origin.getPrimaryEntity(), anchor), MissionFamily.ASSIST);
         int pay = Places.roundTo(tier.rollReward(random) * CombatContracts.payShare(tier.level) * Settings.rewardMult()
-                * Settings.payMult(MissionFamily.ASSIST), 500) + trip;
+                * Settings.payMult(MissionFamily.ASSIST), 500);
         int advance = Places.roundTo(pay * ADVANCE_SHARE, 500);
+        pay += hassle;
         int penalty = Places.roundTo(pay * PENALTY_SHARE, 500);
         float days = (float) Math.ceil(Math.max(30f, Places.tripDays(origin.getPrimaryEntity().getLocationInHyperspace(),
                 system.getLocation()) * 2f + 30f));
@@ -70,7 +72,7 @@ public final class AssistContracts {
         client.setPostId(Ranks.POST_FLEET_COMMANDER);
         AssistContract contract = new AssistContract(tier.level, client, origin, anchor, kind, enemy, enemyDeployment,
                 friendlyDeployment, random.nextLong(), advance, pay - advance, penalty, days);
-        contract.withTripPay(trip);
+        contract.withHassle(hassle);
         return contract;
     }
 }

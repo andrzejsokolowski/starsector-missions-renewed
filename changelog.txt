@@ -1,3 +1,10 @@
+Version 1.5.0 (2026-12-25)
+- Each job type now has its own tier, based on what it needs. Hauling looks at your cargo space, fuel runs at your fuel tanks, crew transport at your spare crew quarters, marine operations at your marines and the room for more, investments mostly at your credits, and combat, defense, assist and conquest mostly at your warships. Expeditions look at cargo space and warships, contributions at cargo space and credits. Ship leads, ship deals, salvage leads and retrievals still use the blend of warships, colony income and credits.
+- New: hassle money. Jobs pay extra for the distance and for the capacity they need, no matter what the goods are worth: 30 credits per unit of cargo, 50 per unit of fuel, 90 per worker or marine. A job for 2,000 units of ore over 8 light years pays about 120,000 (was about 62,000).
+- Loads above 7,000 cargo, 3,000 fuel or 1,600 people get a lower rate per unit, down to half. A bigger load never pays less.
+- The terms show it as "Additional money for hassle level", apart from the payment on completion. It replaces the trip money line. The advance comes from the payment without the hassle money.
+- LunaLib: the three "Your strength" weights now count for ship leads, ship deals, salvage leads and retrievals only.
+
 Version 1.4.3 (2026-12-25)
 - Retrieval and contribution contracts no longer ask for items that carry their own data, such as Industrial Evolution's Variable Production Chips, Packages and Suites. Those contracts could not be finished.
 

@@ -6,6 +6,7 @@ import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Ranks;
 import missionsrenewed.Settings;
+import missionsrenewed.missions.Hassle;
 import missionsrenewed.missions.MissionFamily;
 import missionsrenewed.missions.Places;
 import missionsrenewed.tiers.Tier;
@@ -29,9 +30,9 @@ public final class SalvageLeadContracts {
         if (anchor == null) return null;
 
         float reward = tier.rollReward(random) * Settings.rewardMult();
-        // A far field holds more salvage: the trip pay of other jobs goes into the loot.
+        // A far field holds more salvage: the hassle money of other jobs goes into the loot.
         int loot = Math.round(reward * LOOT_SHARE * Settings.payMult(MissionFamily.SALVAGE_LEAD))
-                + Places.tripPay(tier, Places.lightYears(origin.getPrimaryEntity(), anchor), MissionFamily.SALVAGE_LEAD);
+                + Hassle.pay(tier, Places.lightYears(origin.getPrimaryEntity(), anchor), MissionFamily.SALVAGE_LEAD);
         int fee = Places.roundTo(reward * FEE_SHARE, 500);
         float radius = 250f + 50f * tier.level;
         float days = (float) Math.ceil(Places.tripDays(origin.getPrimaryEntity().getLocationInHyperspace(),

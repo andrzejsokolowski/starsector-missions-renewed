@@ -6,6 +6,7 @@ import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Ranks;
 import missionsrenewed.Settings;
+import missionsrenewed.missions.Hassle;
 import missionsrenewed.missions.Places;
 import missionsrenewed.tiers.Tier;
 
@@ -40,12 +41,13 @@ public final class CombatContracts {
         if (anchor == null) return null;
 
         float share = payShare(tier.level);
-        int trip = Places.tripPay(tier, Places.lightYears(origin.getPrimaryEntity(), anchor),
+        int hassle = Hassle.pay(tier, Places.lightYears(origin.getPrimaryEntity(), anchor),
                 missionsrenewed.missions.MissionFamily.COMBAT);
         int reward = Places.roundTo(tier.rollReward(random) * share * Settings.rewardMult()
-                * Settings.payMult(missionsrenewed.missions.MissionFamily.COMBAT), 500) + trip;
+                * Settings.payMult(missionsrenewed.missions.MissionFamily.COMBAT), 500);
         int fleetPoints = Math.max(6, Math.round(tier.rollDeployment(random) * Settings.strengthMult()));
         int advance = Places.roundTo(reward * ADVANCE_SHARE, 500);
+        reward += hassle;
         int penalty = Places.roundTo(reward * PENALTY_SHARE, 500);
         float days = (float) Math.ceil(Places.tripDays(origin.getPrimaryEntity().getLocationInHyperspace(),
                 system.getLocation()) * 2f + 45f);
@@ -55,7 +57,7 @@ public final class CombatContracts {
         client.setPostId(Ranks.POST_FLEET_COMMANDER);
         CombatContract contract = new CombatContract(tier.level, client, origin, anchor, enemy, fleetPoints, random.nextLong(),
                 advance, reward - advance, penalty, Math.max(40f, days));
-        contract.withTripPay(trip);
+        contract.withHassle(hassle);
         return contract;
     }
 }

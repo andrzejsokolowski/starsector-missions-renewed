@@ -7,6 +7,7 @@ import com.fs.starfarer.api.impl.campaign.ids.Ranks;
 import com.fs.starfarer.api.util.Misc;
 import com.fs.starfarer.api.util.WeightedRandomPicker;
 import missionsrenewed.Settings;
+import missionsrenewed.missions.Hassle;
 import missionsrenewed.missions.MissionFamily;
 import missionsrenewed.missions.Places;
 import missionsrenewed.missions.combat.CombatContracts;
@@ -47,10 +48,11 @@ public final class DefenseContracts {
         if (enemy == null) return null;
         int deployment = Math.max(6, Math.round(tier.rollDeployment(random) * Settings.strengthMult()));
 
-        int tripPay = Places.tripPay(tier, Places.lightYears(origin.getPrimaryEntity(), target.getPrimaryEntity()), MissionFamily.DEFENSE);
+        int hassle = Hassle.pay(tier, Places.lightYears(origin.getPrimaryEntity(), target.getPrimaryEntity()), MissionFamily.DEFENSE);
         int reward = Places.roundTo(tier.rollReward(random) * CombatContracts.payShare(tier.level) * Settings.rewardMult()
-                * Settings.payMult(MissionFamily.DEFENSE), 500) + tripPay;
+                * Settings.payMult(MissionFamily.DEFENSE), 500);
         int advance = Places.roundTo(reward * ADVANCE_SHARE, 500);
+        reward += hassle;
         int penalty = Places.roundTo(reward * PENALTY_SHARE, 500);
         float trip = Places.tripDays(origin.getPrimaryEntity().getLocationInHyperspace(),
                 target.getPrimaryEntity().getLocationInHyperspace());
@@ -61,7 +63,7 @@ public final class DefenseContracts {
         client.setPostId(Ranks.POST_STATION_COMMANDER);
         DefenseContract contract = new DefenseContract(tier.level, client, origin, target, enemy, deployment, random.nextLong(), 0f,
                 advance, reward - advance, penalty, days);
-        contract.withTripPay(tripPay);
+        contract.withHassle(hassle);
         return contract;
     }
 }

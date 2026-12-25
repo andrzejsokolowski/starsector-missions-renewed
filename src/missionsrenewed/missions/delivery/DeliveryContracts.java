@@ -11,6 +11,7 @@ import com.fs.starfarer.api.impl.campaign.ids.Ranks;
 import com.fs.starfarer.api.util.Misc;
 import com.fs.starfarer.api.util.WeightedRandomPicker;
 import missionsrenewed.Settings;
+import missionsrenewed.missions.Hassle;
 import missionsrenewed.missions.MissionFamily;
 import missionsrenewed.missions.Places;
 import missionsrenewed.missions.PlainItems;
@@ -42,8 +43,8 @@ public final class DeliveryContracts {
     /** Handed-over goods stay under this share of the total pay, so running off with them never pays (design answer 6). */
     private static final float MAX_GOODS_VALUE_SHARE = 0.6f;
     /**
-     * Hauling, fuel runs and crew transport rarely go wrong, so they pay a third of the tier's reward. Cargo
-     * amounts still come from the full reward, and the penalty still covers the goods, so running off
+     * Hauling, fuel runs and crew transport rarely go wrong, so they pay a third of the tier's reward, plus the
+     * hassle money for distance and capacity (Hassle). Cargo amounts still come from the full reward, and the penalty still covers the goods, so running off
      * with them never pays.
      */
     private static final float EASY_PAY_SHARE = 1f / 3f;
@@ -93,20 +94,17 @@ public final class DeliveryContracts {
         for (WeightedRandomPicker<MarketAPI> destinations : java.util.Arrays.asList(sameSystem, elsewhere)) {
             while (!destinations.isEmpty()) {
                 MarketAPI destination = destinations.pickAndRemove();
-                int trip = Places.tripPay(tier, Places.lightYears(origin.getPrimaryEntity(), destination.getPrimaryEntity()), family);
+                float ly = Places.lightYears(origin.getPrimaryEntity(), destination.getPrimaryEntity());
                 DeliveryContract contract = null;
                 switch (family) {
-                    case HAULING: contract = hauling(origin, destination, tier, reward, trip, random); break;
-                    case FUEL_RUN: contract = suppliedRun(family, origin, destination, Commodities.FUEL, tier.rollFuel(random), tier, reward, trip, random); break;
-                    case CREW_TRANSPORT: contract = suppliedRun(family, origin, destination, Commodities.CREW, tier.rollCrew(random), tier, reward, trip, random); break;
-                    case CONTRIBUTION: contract = contribution(origin, destination, tier, reward, trip, random); break;
-                    case MARINES: contract = garrison(origin, destination, tier, reward, trip, random); break;
+                    case HAULING: contract = hauling(origin, destination, tier, reward, ly, random); break;
+                    case FUEL_RUN: contract = suppliedRun(family, origin, destination, Commodities.FUEL, tier.rollFuel(random), tier, reward, ly, random); break;
+                    case CREW_TRANSPORT: contract = suppliedRun(family, origin, destination, Commodities.CREW, tier.rollCrew(random), tier, reward, ly, random); break;
+                    case CONTRIBUTION: contract = contribution(origin, destination, tier, reward, ly, random); break;
+                    case MARINES: contract = garrison(origin, destination, tier, reward, ly, random); break;
                     default: return null;
                 }
-                if (contract != null) {
-                    contract.withTripPay(trip);
-                    return contract;
-                }
+                if (contract != null) return contract;
             }
         }
         return null;
@@ -124,41 +122,47 @@ public final class DeliveryContracts {
         return 10f + 4f * level;
     }
 
-    private static HaulingContract hauling(MarketAPI origin, MarketAPI destination, Tier tier, int reward, int trip, Random random) {
+    private static HaulingContract hauling(MarketAPI origin, MarketAPI destination, Tier tier, int reward, float ly, Random random) {
         int units = roundTo(tier.rollCargo(random), 10);
         String good = pickHaulingGood(origin, destination, units, reward, random);
         if (good == null) return null;
-        int pay = roundTo(reward * EASY_PAY_SHARE * Settings.payMult(MissionFamily.HAULING), 500) + trip;
-        int advance = roundTo(pay * ADVANCE_SHARE, 500);
-        return new HaulingContract(tier.level, client(origin, Ranks.POST_MERCHANT, random), origin, destination, good, units,
+        int base = roundTo(reward * EASY_PAY_SHARE * Settings.payMult(MissionFamily.HAULING), 500);
+        int hassle = Hassle.pay(tier, ly, Hassle.Room.CARGO, units, MissionFamily.HAULING);
+        int pay = base + hassle;
+        int advance = roundTo(base * ADVANCE_SHARE, 500);
+        HaulingContract contract = new HaulingContract(tier.level, client(origin, Ranks.POST_MERCHANT, random), origin, destination, good, units,
                 advance, pay - advance, handedOverPenalty(pay, advance, good, units), deadlineDays(origin, destination));
+        contract.withHassle(hassle);
+        return contract;
     }
 
     /** Fuel runs and crew transport: the client's own fuel or workers, capped so they are worth less than the pay. */
     private static DeliveryContract suppliedRun(MissionFamily family, MarketAPI origin, MarketAPI destination, String good,
-                                                float rolled, Tier tier, int reward, int trip, Random random) {
+                                                float rolled, Tier tier, int reward, float ly, Random random) {
         if (origin.isIllegal(good) || destination.isIllegal(good)) return null;
         float cap = reward * MAX_GOODS_VALUE_SHARE / price(good);
         int units = (int) (Math.min(rolled, cap) / 10f) * 10;
         if (units < 10) return null;
-        int pay = roundTo(reward * EASY_PAY_SHARE * Settings.payMult(family), 500) + trip;
-        int advance = roundTo(pay * ADVANCE_SHARE, 500);
+        int base = roundTo(reward * EASY_PAY_SHARE * Settings.payMult(family), 500);
+        int hassle = Hassle.pay(tier, ly, family == MissionFamily.FUEL_RUN ? Hassle.Room.FUEL : Hassle.Room.BERTHS, units, family);
+        int pay = base + hassle;
+        int advance = roundTo(base * ADVANCE_SHARE, 500);
         int penalty = handedOverPenalty(pay, advance, good, units);
         float days = deadlineDays(origin, destination);
-        if (family == MissionFamily.FUEL_RUN) {
-            return new FuelRunContract(tier.level, client(origin, Ranks.POST_SUPPLY_OFFICER, random), origin, destination,
-                    units, advance, pay - advance, penalty, days);
-        }
-        return new CrewTransportContract(tier.level, client(origin, Ranks.POST_CREW_BOSS, random), origin, destination,
-                units, advance, pay - advance, penalty, days);
+        DeliveryContract contract = family == MissionFamily.FUEL_RUN
+                ? new FuelRunContract(tier.level, client(origin, Ranks.POST_SUPPLY_OFFICER, random), origin, destination,
+                        units, advance, pay - advance, penalty, days)
+                : new CrewTransportContract(tier.level, client(origin, Ranks.POST_CREW_BOSS, random), origin, destination,
+                        units, advance, pay - advance, penalty, days);
+        contract.withHassle(hassle);
+        return contract;
     }
 
-    private static ContributionContract contribution(MarketAPI origin, MarketAPI destination, Tier tier, int reward, int trip,
+    private static ContributionContract contribution(MarketAPI origin, MarketAPI destination, Tier tier, int reward, float ly,
                                                      Random random) {
         // The goods asked for come from the reward, the money from the reward times the LunaLib pay setting.
-        int pay = roundTo(reward * Settings.payMult(MissionFamily.CONTRIBUTION), 500) + trip;
-        int advance = roundTo(pay * CONTRIBUTION_ADVANCE_SHARE, 500);
-        int penalty = roundTo(Math.max(pay * CONTRIBUTION_PENALTY_SHARE, advance * 2f), 500);
+        int base = roundTo(reward * Settings.payMult(MissionFamily.CONTRIBUTION), 500);
+        int advance = roundTo(base * CONTRIBUTION_ADVANCE_SHARE, 500);
         PersonAPI client = client(origin, Ranks.POST_SUPPLY_MANAGER, random);
 
         if (tier.level >= ITEM_MIN_TIER && tier.level <= ITEM_MAX_TIER && random.nextFloat() < ITEM_CHANCE) {
@@ -166,8 +170,11 @@ public final class DeliveryContracts {
             if (item != null) {
                 // Colony items are found, not bought: a long deadline, the trip still counted.
                 float days = Math.max(180f, deadlineDays(origin, destination) + 120f);
-                return new ContributionContract(tier.level, client, origin, destination, null, item, 1,
-                        advance, pay - advance, penalty, days);
+                int hassle = Hassle.pay(tier, ly, MissionFamily.CONTRIBUTION);
+                ContributionContract contract = new ContributionContract(tier.level, client, origin, destination, null, item, 1,
+                        advance, base + hassle - advance, foundGoodsPenalty(base + hassle, advance), days);
+                contract.withHassle(hassle);
+                return contract;
             }
         }
 
@@ -181,19 +188,31 @@ public final class DeliveryContracts {
         String good = goods.pick();
         // Time to buy the goods as well as to fly them.
         float days = deadlineDays(origin, destination) + 30f;
-        return new ContributionContract(tier.level, client, origin, destination, good, null, contributionUnits(good, reward),
-                advance, pay - advance, penalty, days);
+        int units = contributionUnits(good, reward);
+        int hassle = Hassle.pay(tier, ly, Hassle.Room.CARGO, units, MissionFamily.CONTRIBUTION);
+        ContributionContract contract = new ContributionContract(tier.level, client, origin, destination, good, null, units,
+                advance, base + hassle - advance, foundGoodsPenalty(base + hassle, advance), days);
+        contract.withHassle(hassle);
+        return contract;
     }
 
     /** Garrison duty: the player's own marines, to a market of the client's faction. */
-    private static GarrisonContract garrison(MarketAPI origin, MarketAPI destination, Tier tier, int reward, int trip, Random random) {
+    private static GarrisonContract garrison(MarketAPI origin, MarketAPI destination, Tier tier, int reward, float ly, Random random) {
         if (destination.getFaction() != origin.getFaction() || destination.getSize() < 4) return null;
         int units = contributionUnits(Commodities.MARINES, reward);
-        int pay = roundTo(reward * Settings.payMult(MissionFamily.MARINES), 500) + trip;
-        int advance = roundTo(pay * CONTRIBUTION_ADVANCE_SHARE, 500);
-        int penalty = roundTo(Math.max(pay * CONTRIBUTION_PENALTY_SHARE, advance * 2f), 500);
-        return new GarrisonContract(tier.level, client(origin, Ranks.POST_MARINE_SQUAD_LEADER, random), origin, destination,
-                units, advance, pay - advance, penalty, deadlineDays(origin, destination) + 30f);
+        int base = roundTo(reward * Settings.payMult(MissionFamily.MARINES), 500);
+        int hassle = Hassle.pay(tier, ly, Hassle.Room.BERTHS, units, MissionFamily.MARINES);
+        int advance = roundTo(base * CONTRIBUTION_ADVANCE_SHARE, 500);
+        GarrisonContract contract = new GarrisonContract(tier.level, client(origin, Ranks.POST_MARINE_SQUAD_LEADER, random), origin, destination,
+                units, advance, base + hassle - advance, foundGoodsPenalty(base + hassle, advance),
+                deadlineDays(origin, destination) + 30f);
+        contract.withHassle(hassle);
+        return contract;
+    }
+
+    /** Penalty for a job whose goods or marines are the player's own. */
+    private static int foundGoodsPenalty(int pay, int advance) {
+        return roundTo(Math.max(pay * CONTRIBUTION_PENALTY_SHARE, advance * 2f), 500);
     }
 
     private static int contributionUnits(String good, int reward) {
