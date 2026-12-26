@@ -380,16 +380,21 @@ public class MissionBoardBarEvent extends BaseBarEvent {
         int minTier = Math.min(Settings.minTier(), maxTier);
         List<String> lines = new ArrayList<>();
         Set<String> seen = new HashSet<>();
-        // The type first, then a tier that fits the player for that type (1.5.0). A tier below the type's lowest
-        // (conquest) skips the draw, so a weak fleet still rarely sees one.
-        List<MissionFamily> families = Contracts.offeredAt(market, maxTier);
+        // The type first, then a tier that fits the player for that type (1.5.0). A tier the type does
+        // not have (conquest below 5, sightseeing above 2) skips the draw.
+        List<MissionFamily> families = Contracts.offeredAt(market, minTier, maxTier);
         families.removeIf(family -> !Settings.jobEnabled(family));
         if (families.isEmpty()) return "none";
+        // A damaged station is rare and does not last, so while one is in reach its repair is drawn three times as often.
+        if (families.contains(MissionFamily.STATION_REPAIR)) {
+            families.add(MissionFamily.STATION_REPAIR);
+            families.add(MissionFamily.STATION_REPAIR);
+        }
         for (int attempt = 0; attempt < count * 5 && lines.size() < count; attempt++) {
             MissionFamily family = families.get(random.nextInt(families.size()));
             Tier tier = TierTable.pick(random, PlayerTier.estimate(family), Settings.tierPull(), minTier, maxTier);
             if (tier == null) break;
-            if (tier.level < family.minTier) continue;
+            if (!Contracts.canOffer(family, market, tier.level)) continue;
             // No ship is worth this much here: another draw, instead of a line that falls through.
             if (family == MissionFamily.SHIP_DEAL && !ShipDealContracts.possible(tier.level)) continue;
             String line = tier.level + "|" + family.name();

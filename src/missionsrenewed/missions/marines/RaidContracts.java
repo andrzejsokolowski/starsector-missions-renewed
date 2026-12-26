@@ -57,6 +57,10 @@ public final class RaidContracts {
         int reward = Places.roundTo(tier.rollReward(random) * Settings.rewardMult() * Settings.payMult(MissionFamily.MARINES), 500);
         int advance = Places.roundTo(reward * ADVANCE_SHARE, 500);
         reward += hassle;
+        // The raid uses the armaments up, so the client pays for them.
+        int defence = Math.round(MarketCMD.getDefenderStr(target));
+        int arms = HeavyArms.forRaid(defence);
+        reward += Places.roundTo(arms * HeavyArms.price(), 500);
         int penalty = Places.roundTo(reward * PENALTY_SHARE, 500);
         float days = (float) Math.ceil(Places.tripDays(origin.getPrimaryEntity().getLocationInHyperspace(),
                 target.getPrimaryEntity().getLocationInHyperspace()) * 2f + 45f);
@@ -64,7 +68,7 @@ public final class RaidContracts {
         PersonAPI client = origin.getFaction().createRandomPerson(random);
         client.setRankId(Ranks.CITIZEN);
         client.setPostId(Ranks.POST_MARINE_SQUAD_LEADER);
-        RaidContract contract = new RaidContract(tier.level, client, origin, target, industry, Math.round(MarketCMD.getDefenderStr(target)),
+        RaidContract contract = new RaidContract(tier.level, client, origin, target, industry, defence, arms,
                 advance, reward - advance, penalty, Math.max(40f, days));
         contract.withHassle(hassle);
         return contract;

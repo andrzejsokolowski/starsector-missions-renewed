@@ -47,6 +47,12 @@ public class ContributionContract extends DeliveryContract {
         return super.shouldCancel() || (specialId != null && special() == null);
     }
 
+    /** Up to 1.5.3 a contribution could ask for another mod's colony item: the board builds such an unsigned offer again. */
+    @Override
+    public boolean offerStillValid() {
+        return specialId == null || missionsrenewed.missions.PlainItems.isBaseGameColonyItem(specialId);
+    }
+
     private SpecialItemData specialData() {
         return new SpecialItemData(specialId, null);
     }

@@ -6,6 +6,7 @@ import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import missionsrenewed.bar.MissionBoardBarEvent;
 import missionsrenewed.missions.ContractIntel;
+import missionsrenewed.missions.vip.SightseeingContract;
 
 /**
  * Runs when the player docks at a market. Completes delivery contracts whose destination this is, and
@@ -24,6 +25,7 @@ public class DeliveryListener extends BaseCampaignEventListener {
         InteractionDialogAPI dialog = Global.getSector().getCampaignUI().getCurrentInteractionDialog();
         for (ContractIntel contract : ContractIntel.open()) {
             if (contract instanceof DeliveryContract) ((DeliveryContract) contract).playerDockedAt(market, dialog);
+            else if (contract instanceof SightseeingContract) ((SightseeingContract) contract).playerDockedAt(market, dialog);
         }
     }
 }

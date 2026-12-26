@@ -156,7 +156,7 @@ public final class RetrievalContracts {
                 for (SpecialItemSpecAPI spec : Global.getSettings().getAllSpecialItemSpecs()) {
                     if (!spec.hasTag("colony_item") || spec.hasTag("no_drop") || spec.getBasePrice() <= 0f) continue;
                     if (!PlainItems.isPlain(spec.getId())) continue;
-                    (VANILLA_COLONY_ITEMS.contains(spec.getId()) ? vanilla : modded).add(spec);
+                    (PlainItems.isBaseGameColonyItem(spec.getId()) ? vanilla : modded).add(spec);
                 }
                 // Other mods' colony items share moddedColonyShare of the entry's weight, so a big mod list does not
                 // crowd out the game's own (16 modded against 14 in the author's mod list, most of them pricier).
@@ -167,15 +167,6 @@ public final class RetrievalContracts {
         }
         return result;
     }
-
-    /**
-     * The base game's colony items. Told apart by id, not by SpecialItemSpecAPI.getSourceMod: a mod that re-registers
-     * them (Animated Items does, for its icons) would make them look modded.
-     */
-    private static final java.util.Set<String> VANILLA_COLONY_ITEMS = new java.util.HashSet<>(java.util.Arrays.asList(
-            "corrupted_nanoforge", "pristine_nanoforge", "synchrotron", "orbital_fusion_lamp", "coronal_portal",
-            "mantle_bore", "catalytic_core", "soil_nanites", "biofactory_embryo", "fullerene_spool", "plasma_dynamo",
-            "cryoarithmetic_engine", "drone_replicator", "dealmaker_holosuite"));
 
     /** Adds the items with weight shared evenly, in id order so a seeded board draws the same items. */
     private static void addColony(List<Candidate> result, List<SpecialItemSpecAPI> specs, float weight) {

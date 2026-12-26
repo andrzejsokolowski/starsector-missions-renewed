@@ -16,6 +16,7 @@ import missionsrenewed.missions.MissionFamily;
 import missionsrenewed.missions.Places;
 import missionsrenewed.missions.PlainItems;
 import missionsrenewed.missions.hauling.HaulingContract;
+import missionsrenewed.missions.marines.HeavyArms;
 import missionsrenewed.tiers.Tier;
 
 import java.util.ArrayList;
@@ -50,6 +51,8 @@ public final class DeliveryContracts {
     private static final float EASY_PAY_SHARE = 1f / 3f;
     /** A contribution pays this many times the goods' base value. */
     private static final float CONTRIBUTION_MARKUP = 2f;
+    /** Garrison duty spends this share of its value on heavy armaments where they are legal, the rest on marines. */
+    private static final float GARRISON_ARMS_SHARE = 0.2f;
     /** Colony items are asked for at these tiers, when one is priced between a sixth and two thirds of the pay. */
     private static final int ITEM_MIN_TIER = 4, ITEM_MAX_TIER = 6;
     private static final float ITEM_CHANCE = 0.35f;
@@ -199,12 +202,15 @@ public final class DeliveryContracts {
     /** Garrison duty: the player's own marines, to a market of the client's faction. */
     private static GarrisonContract garrison(MarketAPI origin, MarketAPI destination, Tier tier, int reward, float ly, Random random) {
         if (destination.getFaction() != origin.getFaction() || destination.getSize() < 4) return null;
-        int units = contributionUnits(Commodities.MARINES, reward);
+        // Patrols would confiscate armaments on the way to a market that bans them (Hegemony, Sindrian Diktat).
+        boolean armed = !destination.isIllegal(Commodities.HAND_WEAPONS);
+        int units = contributionUnits(Commodities.MARINES, armed ? Math.round(reward * (1f - GARRISON_ARMS_SHARE)) : reward);
+        int arms = armed ? HeavyArms.rounded(reward * GARRISON_ARMS_SHARE / (HeavyArms.price() * CONTRIBUTION_MARKUP)) : 0;
         int base = roundTo(reward * Settings.payMult(MissionFamily.MARINES), 500);
         int hassle = Hassle.pay(tier, ly, Hassle.Room.BERTHS, units, MissionFamily.MARINES);
         int advance = roundTo(base * CONTRIBUTION_ADVANCE_SHARE, 500);
         GarrisonContract contract = new GarrisonContract(tier.level, client(origin, Ranks.POST_MARINE_SQUAD_LEADER, random), origin, destination,
-                units, advance, base + hassle - advance, foundGoodsPenalty(base + hassle, advance),
+                units, arms, advance, base + hassle - advance, foundGoodsPenalty(base + hassle, advance),
                 deadlineDays(origin, destination) + 30f);
         contract.withHassle(hassle);
         return contract;
@@ -219,11 +225,11 @@ public final class DeliveryContracts {
         return Math.max(10, Math.round(reward / (price(good) * CONTRIBUTION_MARKUP) / 10f) * 10);
     }
 
-    /** A colony item (any mod's) priced between a sixth and two thirds of the pay, or null. */
+    /** A base-game colony item (author, 2026-12-26: no other mod's) priced between a sixth and two thirds of the pay, or null. */
     private static String pickColonyItem(int reward, Random random) {
         WeightedRandomPicker<String> items = new WeightedRandomPicker<>(random);
         for (SpecialItemSpecAPI spec : Global.getSettings().getAllSpecialItemSpecs()) {
-            if (!spec.hasTag("colony_item") || !PlainItems.isPlain(spec.getId())) continue;
+            if (!PlainItems.isBaseGameColonyItem(spec.getId()) || !PlainItems.isPlain(spec.getId())) continue;
             float value = spec.getBasePrice();
             if (value <= 0f || value > reward / 1.5f || value < reward / 6f) continue;
             items.add(spec.getId());
@@ -236,14 +242,14 @@ public final class DeliveryContracts {
         return roundTo(Math.max(reward * MIN_PENALTY_SHARE, advance + price(good) * units), 500);
     }
 
-    private static PersonAPI client(MarketAPI origin, String post, Random random) {
+    static PersonAPI client(MarketAPI origin, String post, Random random) {
         PersonAPI client = origin.getFaction().createRandomPerson(random);
         client.setRankId(Ranks.CITIZEN);
         client.setPostId(post);
         return client;
     }
 
-    private static boolean isDestination(MarketAPI origin, MarketAPI market, FactionAPI clientFaction) {
+    static boolean isDestination(MarketAPI origin, MarketAPI market, FactionAPI clientFaction) {
         if (market == origin || market.isHidden() || !market.isInEconomy() || market.isPlayerOwned()) return false;
         if (market.getPrimaryEntity() == null || market.getSize() < 3) return false;
         if (market.getFaction().isHostileTo(Factions.PLAYER)) return false;

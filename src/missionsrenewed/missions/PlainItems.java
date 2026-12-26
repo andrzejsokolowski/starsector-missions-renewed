@@ -21,7 +21,20 @@ public final class PlainItems {
     /** Per item id. Item specs do not change while the game runs. */
     private static final Map<String, Boolean> KNOWN = new HashMap<>();
 
+    /**
+     * The base game's colony items. Told apart by id, not by SpecialItemSpecAPI.getSourceMod: a mod that re-registers
+     * them (Animated Items does, for its icons) would make them look modded.
+     */
+    private static final java.util.Set<String> BASE_GAME_COLONY_ITEMS = new java.util.HashSet<>(java.util.Arrays.asList(
+            "corrupted_nanoforge", "pristine_nanoforge", "synchrotron", "orbital_fusion_lamp", "coronal_portal",
+            "mantle_bore", "catalytic_core", "soil_nanites", "biofactory_embryo", "fullerene_spool", "plasma_dynamo",
+            "cryoarithmetic_engine", "drone_replicator", "dealmaker_holosuite"));
+
     private PlainItems() {}
+
+    public static boolean isBaseGameColonyItem(String id) {
+        return BASE_GAME_COLONY_ITEMS.contains(id);
+    }
 
     public static boolean isPlain(String id) {
         Boolean known = KNOWN.get(id);

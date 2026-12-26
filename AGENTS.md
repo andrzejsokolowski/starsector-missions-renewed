@@ -187,6 +187,19 @@ runs the checks and writes `MissionsRenewed.zip` in this folder. Mod id `mission
     anonymous `pickEnemy` fleet at 60-110 percent of the tier's DP.
   - `MissionFamily.minTier` + `Contracts.canOffer(family, market, tier)`: the bar draws the type first and skips it when the
     tier drawn for it is below its minimum (1.5.0). Test mode greys out tiers below a type's minimum.
+- 1.6.0 (author, 2026-12-26):
+  - `delivery/LoadsContract`: paid by the load on docking, no advance; done at a quarter or more by the deadline.
+    `EvacuationContract` (origin is the colony in trouble, a story only, the market is never harmed; three fleets' worth
+    of people as crew; onboard ones leave when it ends) and `StationRepairContract` (a REAL disrupted station industry,
+    `Misc.getStationIndustry(...).isDisrupted()`; a load takes its share of the days left; never player markets: "so the
+    player can't disrupt and repair it's own station for money"). `LoadsContracts` builds both. The board draws station
+    repair three times as often while a damaged station is in reach, because that is rare.
+  - `vip/`: sightseeing, `MissionFamily.maxTier` 2. No dangerous, story, black hole, pulsar or hostile systems.
+  - `marines/HeavyArms`: raids take defense / 20 armaments (pay raised by their base price; bombardments need none),
+    garrisons spend 20 percent of the value on them unless illegal at the destination. 0 on older contracts.
+  - Contributions ask for the 14 base-game colony items only (`PlainItems.isBaseGameColonyItem`). Retrievals still
+    draw other mods' items 15 percent of the time.
+  - Rejected: monthly supply contracts (would compete with Theory of Toolbox).
 - Completed contracts offer the client as a potential contact (`ContactIntel.addPotentialContact`).
 - Proving yourself (LunaLib `mr_proving`, default on, `mr_provingCount` default 3, `mr_provingStep` default 2,
   MSR-25): `tiers/Proving` counts completed contracts per tier in sector memory (`$missions_renewed_done_tier_<n>`).

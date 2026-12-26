@@ -10,10 +10,12 @@ import missionsrenewed.missions.lead.SalvageLeadContracts;
 import missionsrenewed.missions.lead.ShipLeadContracts;
 import missionsrenewed.missions.ships.ShipDealContracts;
 import missionsrenewed.missions.delivery.DeliveryContracts;
+import missionsrenewed.missions.delivery.LoadsContracts;
 import missionsrenewed.missions.expedition.ExpeditionContracts;
 import missionsrenewed.missions.investment.InvestmentContracts;
 import missionsrenewed.missions.marines.RaidContracts;
 import missionsrenewed.missions.retrieval.RetrievalContracts;
+import missionsrenewed.missions.vip.SightseeingContracts;
 import missionsrenewed.tiers.Tier;
 
 import java.util.ArrayList;
@@ -31,19 +33,23 @@ public final class Contracts {
         if (family == MissionFamily.INVESTMENT) return InvestmentContracts.canOffer(market);
         if (family == MissionFamily.CONQUEST) return ConquestContracts.canOffer(market);
         if (family == MissionFamily.ASSIST) return AssistContracts.canOffer(market);
+        if (family == MissionFamily.EVACUATION) return LoadsContracts.canEvacuate(market);
+        // The farthest any tier goes; the tier's own reach is checked below.
+        if (family == MissionFamily.STATION_REPAIR) return LoadsContracts.canRepair(market, 7);
         return true;
     }
 
-    /** canOffer, and the tier is at least the type's lowest tier (conquest: 3). */
+    /** canOffer, and the type has this tier (conquest from 5, sightseeing up to 2). */
     public static boolean canOffer(MissionFamily family, MarketAPI market, int tier) {
-        return tier >= family.minTier && canOffer(family, market);
+        if (family == MissionFamily.STATION_REPAIR && !LoadsContracts.canRepair(market, tier)) return false;
+        return family.hasTier(tier) && canOffer(family, market);
     }
 
-    /** The types this market's bar can offer at this tier. */
-    public static List<MissionFamily> offeredAt(MarketAPI market, int tier) {
+    /** The types this market's bar can offer at some tier from minTier to maxTier. */
+    public static List<MissionFamily> offeredAt(MarketAPI market, int minTier, int maxTier) {
         List<MissionFamily> result = new ArrayList<>();
         for (MissionFamily family : MissionFamily.values()) {
-            if (canOffer(family, market, tier)) result.add(family);
+            if (family.minTier <= maxTier && family.maxTier >= minTier && canOffer(family, market)) result.add(family);
         }
         return result;
     }
@@ -93,6 +99,12 @@ public final class Contracts {
                 return RetrievalContracts.build(origin, tier, random);
             case ASSIST:
                 return AssistContracts.build(origin, tier, random);
+            case EVACUATION:
+                return LoadsContracts.evacuation(origin, tier, random);
+            case STATION_REPAIR:
+                return LoadsContracts.repair(origin, tier, random);
+            case SIGHTSEEING:
+                return SightseeingContracts.build(origin, tier, random);
             default:
                 return null;
         }

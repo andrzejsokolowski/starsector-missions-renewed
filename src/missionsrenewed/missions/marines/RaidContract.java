@@ -30,8 +30,10 @@ public class RaidContract extends ContractIntel {
     private final String industryId;
     private final String industryName;
     private final int defence;
+    /** Heavy armaments the raid uses up, 0 on contracts from before 1.6.0. */
+    private final int arms;
 
-    RaidContract(int tier, PersonAPI client, MarketAPI origin, MarketAPI target, Industry industry, int defence,
+    RaidContract(int tier, PersonAPI client, MarketAPI origin, MarketAPI target, Industry industry, int defence, int arms,
                  int advance, int onSuccess, int penalty, float durationDays) {
         super(tier, client, advance, onSuccess, penalty, durationDays);
         this.origin = origin;
@@ -39,6 +41,7 @@ public class RaidContract extends ContractIntel {
         this.industryId = industry.getId();
         this.industryName = industry.getCurrentName();
         this.defence = defence;
+        this.arms = arms;
     }
 
     @Override
@@ -66,6 +69,16 @@ public class RaidContract extends ContractIntel {
         boolean named = industry != null && industryId.equals(industry.getId());
         boolean namedIsGone = target.getIndustry(industryId) == null;
         if (!named && !namedIsGone) return;
+        TextPanelAPI text = dialog == null ? null : dialog.getTextPanel();
+        if (HeavyArms.carried() < arms) {
+            String line = "Your marines shut the " + industryName + " down, but it takes " + Misc.getWithDGS(arms)
+                    + " heavy armaments to wreck it the way the client wants, and you have " + HeavyArms.carried()
+                    + ". Raid it again with enough aboard.";
+            if (text != null) text.addPara(line, Misc.getNegativeHighlightColor());
+            else Global.getSector().getCampaignUI().addMessage(line, Misc.getNegativeHighlightColor());
+            return;
+        }
+        HeavyArms.take(arms, text);
         complete(dialog);
     }
 
@@ -109,6 +122,9 @@ public class RaidContract extends ContractIntel {
                 + " seen doing it.\"");
         text.addPara("\"Put your marines on the ground and break it within " + Math.round(durationDays)
                 + " days. Bring plenty of them. That garrison isn't asleep.\"");
+        if (arms > 0) {
+            text.addPara("\"And bring heavy armaments. Rifles won't put a hole in that place, and I want a hole in it.\"");
+        }
     }
 
     @Override
@@ -116,6 +132,7 @@ public class RaidContract extends ContractIntel {
         Color h = Misc.getHighlightColor();
         info.addPara("Target: the %s at %s, " + target.getFaction().getDisplayNameWithArticle(), 0f, h, industryName, target.getName());
         info.addPara("Ground defences: about %s", 0f, h, Misc.getWithDGS(defence));
+        if (arms > 0) info.addPara("Heavy armaments: %s, used up in the raid, which you must find yourself", 0f, h, Misc.getWithDGS(arms));
         info.addPara("Location: %s, %s", 0f, h, DeliveryContract.where(target),
                 missionsrenewed.missions.Places.howFar(origin.getPrimaryEntity(), target.getPrimaryEntity()));
         info.addPara("Deadline: %s days", 0f, h, "" + Math.round(durationDays));
@@ -157,6 +174,7 @@ public class RaidContract extends ContractIntel {
         Color h = Misc.getHighlightColor();
         info.addPara("Disrupt the %s at %s", pad, tc, h, industryName, target.getName())
                 .setHighlightColors(h, target.getFaction().getBaseUIColor());
+        if (arms > 0) info.addPara("%s heavy armaments aboard for the raid", 0f, tc, h, Misc.getWithDGS(arms));
     }
 
     @Override

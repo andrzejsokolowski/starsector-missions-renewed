@@ -61,9 +61,10 @@ public class TestContractBarEvent extends BaseBarEvent {
         text.addPara("[Test mode] Pick a tier for the " + family.displayName + ".", Misc.getGrayColor());
         for (Tier tier : TierTable.all()) {
             options.addOption("Tier " + tier.level, tier.level);
-            if (tier.level < family.minTier) {
+            if (!family.hasTier(tier.level)) {
                 options.setEnabled(tier.level, false);
-                options.setTooltip(tier.level, "Offered from tier " + family.minTier + ".");
+                options.setTooltip(tier.level, tier.level < family.minTier ? "Offered from tier " + family.minTier + "."
+                        : "Offered up to tier " + family.maxTier + ".");
             }
         }
         options.addOption("Back", Option.BACK);

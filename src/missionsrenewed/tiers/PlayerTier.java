@@ -42,9 +42,11 @@ public final class PlayerTier {
             case INVESTMENT: return 0.8f * credits() + 0.2f * income();
             case HAULING: return cargoSpace();
             case FUEL_RUN: return fuelTanks();
-            case CREW_TRANSPORT: return berths();
+            case CREW_TRANSPORT:
+            case EVACUATION: return berths();
             case MARINES: return marines();
             // The player buys the goods, then carries them.
+            case STATION_REPAIR:
             case CONTRIBUTION: return 0.5f * cargoSpace() + 0.5f * credits();
             // Carries cargo past a possible ambush.
             case EXPEDITION: return 0.7f * cargoSpace() + 0.3f * warships();

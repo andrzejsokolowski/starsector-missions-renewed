@@ -1,3 +1,11 @@
+Version 1.6.0 (2026-12-26)
+- New job type: evacuation. Take people off a colony in trouble before time runs out, in as many trips as you like. You are paid for each person you bring to safety.
+- New job type: station repair. When a market's station is out of action, bring materials to repair it. Each load is paid and gets the station working sooner. Never offered for your own colonies.
+- New job type: VIP sightseeing, tiers 0 to 2. Fly a passenger close to the planets they want to see, then bring them home. Tier 0 stays in the system, tier 1 visits a planet in another system, tier 2 visits two systems.
+- Marine operations now need heavy armaments. Raids use them up, and the pay covers their price. Garrisons want some along with the marines, except where heavy armaments are illegal. Contracts you already signed do not change.
+- Contributions only ask for colony items from the base game, never from other mods. Offers already on a board are replaced.
+- LunaLib: a switch and a pay multiplier for each new job type.
+
 Version 1.5.3 (2026-12-26)
 - Defense: patrols and other fleets no longer attack the enemy fleet on its way to the market. It goes straight for the station, and only you and the station fight it.
 

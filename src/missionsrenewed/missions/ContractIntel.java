@@ -448,7 +448,7 @@ public abstract class ContractIntel extends BaseIntelPlugin {
         bullet(info);
         if (state == State.ACTIVE) {
             addJobBullets(info, tc, pad);
-            info.addPara("%s " + successLabel(), 0f, tc, h, Misc.getDGSCredits(onSuccess));
+            addPayBullet(info, tc);
             addDays(info, daysLabel(), durationDays - elapsedDays, tc, 0f);
         } else {
             if (settledCredits > 0) {
@@ -461,6 +461,11 @@ public abstract class ContractIntel extends BaseIntelPlugin {
             }
         }
         unindent(info);
+    }
+
+    /** The line about the pay in the intel list. */
+    protected void addPayBullet(TooltipMakerAPI info, Color tc) {
+        info.addPara("%s " + successLabel(), 0f, tc, Misc.getHighlightColor(), Misc.getDGSCredits(onSuccess));
     }
 
     protected String successLabel() {

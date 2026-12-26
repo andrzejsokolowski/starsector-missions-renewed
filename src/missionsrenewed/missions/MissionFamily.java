@@ -45,7 +45,13 @@ public enum MissionFamily {
      * Fight alongside a fleet of the client's faction: attack an enemy fleet with it, or help it hold against one
      * (1.4.0). Mostly in the client's own system. Scales with DP.
      */
-    ASSIST("assist", true);
+    ASSIST("assist", true),
+    /** Take people off a colony in trouble, in as many trips as it takes, paid per person (1.6.0). Scales with crew capacity. */
+    EVACUATION("evacuation", true),
+    /** Bring materials to a market whose station is out of action, paid by the load (1.6.0). Only while such a station is in reach. */
+    STATION_REPAIR("station repair", true),
+    /** Show a VIP planets and bring them home (1.6.0). Tiers 0 to 2. */
+    SIGHTSEEING("VIP sightseeing", true, 0, 2);
 
     /** The name shown in the bar and in the contract text. */
     public final String displayName;
@@ -53,15 +59,26 @@ public enum MissionFamily {
     public final boolean playable;
     /** Lowest tier this type is offered at. */
     public final int minTier;
+    /** Highest tier this type is offered at. */
+    public final int maxTier;
 
     MissionFamily(String displayName, boolean playable) {
         this(displayName, playable, 0);
     }
 
     MissionFamily(String displayName, boolean playable, int minTier) {
+        this(displayName, playable, minTier, Integer.MAX_VALUE);
+    }
+
+    MissionFamily(String displayName, boolean playable, int minTier, int maxTier) {
         this.displayName = displayName;
         this.playable = playable;
         this.minTier = minTier;
+        this.maxTier = maxTier;
+    }
+
+    public boolean hasTier(int tier) {
+        return tier >= minTier && tier <= maxTier;
     }
 
     /** The types bars offer. */

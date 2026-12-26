@@ -30,7 +30,7 @@ Requires LunaLib.
 - **Crew transport**: contract workers ride in your crew quarters. Crew lost in battle count against the
   delivery. Needs free crew quarters.
 - **Contribution**: bring goods you find or buy yourself to a construction project at another market.
-  The pay covers the goods about twice over. At tiers 4 to 6 the project may ask for a colony item.
+  The pay covers the goods about twice over. At tiers 4 to 6 the project may ask for a base-game colony item.
 - **Investment**: put up a stake, get it back with profit after 5 to 12 months. No pulling out. The client
   calls the venture guaranteed, safe or risky: safe ones rarely fail and return half the stake when they
   do, risky ones pay much more but can lose all of it. Pirates and the Luddic Path do not offer them.
@@ -39,7 +39,8 @@ Requires LunaLib.
   shows a glimpse of the fleet.
 - **Marine operation**: a raid on a market hostile to the client to knock out a named industry (raiding
   costs standing with its owner), or garrison duty: bring your own marines to a market of the client's
-  faction.
+  faction. Both need heavy armaments: a raid uses up one per 20 points of ground defense and the pay covers their
+  price; a garrison wants some with the marines, except where they are illegal.
 - **Expedition**: haul supplies to a camp at a planet in an uncolonised system. Fly close to the planet to
   deliver. Something may be waiting there; the terms say who is taking an interest in the route and how much
   ("Pirate interest: Severe").
@@ -75,6 +76,13 @@ Requires LunaLib.
   out of range and strikes when you arrive. Beat the enemy with them. If the client's fleet is destroyed while the
   enemy still stands, the contract fails. Mostly in the system you are in. The offer shows the enemy fleet and the
   size of your side.
+- **Evacuation**: take people off the client's colony before the deadline and bring them to another market, in as
+  many trips as you like. About three trips' worth of people wait, for a fleet of that tier. Docking takes them
+  aboard and lets them off, and each person who arrives is paid at once. Fewer than a quarter by the deadline fails.
+- **Station repair**: bring materials to a market whose station is out of action. Bring them all at once or in parts:
+  each load is paid and shortens the repair. Only offered while such a station is in reach, and never for player colonies.
+- **VIP sightseeing**: tiers 0 to 2. Fly a passenger close to the planets they want to see, in any order, then dock
+  back home. Tier 0 stays in the system, tier 1 goes to a planet in another system, tier 2 to two systems.
 - Clients you satisfy may offer to become contacts, more often at higher tiers.
 - Fights and finds the mod places itself often happen in the system you are in: combat, defense, salvage leads,
   retrievals and, at tiers 0 to 2, famous ship derelicts. 70 percent of the time at tiers 0 and 1, 50 at 2 and 3,
@@ -88,13 +96,13 @@ Requires LunaLib.
 | --- | --- |
 | Hauling | Cargo space |
 | Fuel run | Fuel tanks |
-| Crew transport | Crew quarters beyond the crew your ships need |
+| Crew transport, evacuation | Crew quarters beyond the crew your ships need |
 | Marine operation | Marines aboard, and half of the room for more |
 | Investment | Credits 80%, colony income 20% |
-| Contribution | Cargo space 50%, credits 50% |
+| Contribution, station repair | Cargo space 50%, credits 50% |
 | Expedition | Cargo space 70%, warships 30% |
 | Combat, defense, assist, conquest | Warships 90%, colony income 5%, credits 5% |
-| Ship leads, ship deals, salvage leads, retrievals | Warships 50%, colony income 30%, credits 20% (LunaLib) |
+| Ship leads, ship deals, salvage leads, retrievals, VIP sightseeing | Warships 50%, colony income 30%, credits 20% (LunaLib) |
 
 Space is the total, not what is free right now. Warships count by DP; civilian and mothballed ships do not.
 
