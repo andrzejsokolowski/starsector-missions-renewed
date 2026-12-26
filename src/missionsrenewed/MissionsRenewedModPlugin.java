@@ -5,6 +5,9 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.impl.campaign.intel.bar.PortsideBarData;
 import com.fs.starfarer.api.impl.campaign.intel.bar.PortsideBarEvent;
+import lunalib.lunaSettings.LunaSettings;
+import missionsrenewed.bar.BarMissionFilter;
+import missionsrenewed.bar.BarMissions;
 import missionsrenewed.bar.MissionBoardBarEvent;
 import missionsrenewed.missions.combat.EnemyGroups;
 import missionsrenewed.missions.delivery.DeliveryListener;
@@ -22,6 +25,8 @@ public class MissionsRenewedModPlugin extends BaseModPlugin {
         TierTable.load();
         EnemyGroups.load();
         RetrievalTable.load();
+        BarMissions.addSwitches();
+        LunaSettings.addSettingsListener(new BarMissionFilter.SettingsChanged());
     }
 
     @Override
@@ -48,5 +53,9 @@ public class MissionsRenewedModPlugin extends BaseModPlugin {
             if (!newGame) MissionBoardBarEvent.resetAllMarkets();
             sector.set(INSTALLED_KEY, true);
         }
+
+        BarMissions.learn();
+        BarMissionFilter.apply();
+        Global.getSector().addTransientScript(new BarMissionFilter());
     }
 }

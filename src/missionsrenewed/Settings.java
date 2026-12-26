@@ -93,6 +93,16 @@ public final class Settings {
         return bool("mr_testMode", false);
     }
 
+    /** Take every repeatable base game mission out of bars (BarMissions). */
+    public static boolean removeVanillaBarMissions() {
+        return bool("mr_bar_removeVanilla", false);
+    }
+
+    /** Whether bars may offer the mission type behind this switch. */
+    public static boolean barMission(String key) {
+        return bool(key, true);
+    }
+
     private static boolean bool(String key, boolean fallback) {
         try {
             Boolean value = LunaSettings.getBoolean(MOD_ID, key);

@@ -53,3 +53,43 @@ mr_pay_station_repair,Station repair pay,Double,1.0,,"Multiplies the pay for rep
 mr_pay_sightseeing,VIP sightseeing pay,Double,1.0,,"Multiplies the pay of VIP sightseeing trips, on top of the reward multiplier.",0,10,
 mr_header_debug,Debug Header,Header,Debug,,,,,
 mr_testMode,Test mode,Boolean,false,,"Every bar gets a mission board with an extra option to spawn any job type at any tier, ignoring the job type and tier settings above, and open contracts get buttons to complete or fail them at once. Leave it off for normal play.",,,
+mr_header_barmissions,Other Bar Missions Header,Header,Other missions in bars,,,,,Bar missions
+mr_bar_removeVanilla,Remove repeatable base game missions,Boolean,false,,"On: bars no longer offer any of the repeatable base game missions listed below, whatever their own switches say. Missions from other mods, one-time missions and story missions stay. Missions you already took and missions from your contacts are not touched. Bars can then have fewer offers.",,,Bar missions
+mr_header_barvanilla,Base Game Header,Header,Base game: repeatable,,,,,Bar missions
+mr_bar_cheapcom,Cheap commodities,Boolean,true,,"Someone sells a batch of goods below the market price.",,,Bar missions
+mr_bar_procom,Procurement,Boolean,true,,"Bring goods to a buyer.",,,Bar missions
+mr_bar_hmdf,Hand-me-down freighter,Boolean,true,,"Someone sells a worn freighter.",,,Bar missions
+mr_bar_sship,Surplus ship hull,Boolean,true,,"A military contact sells a surplus ship.",,,Bar missions
+mr_bar_cpm,Commodity production,Boolean,true,,"Have your colonies produce goods for a client.",,,Bar missions
+mr_bar_cpc,Custom production,Boolean,true,,"Order ships and weapons from a contractor.",,,Bar missions
+mr_bar_smug,Smuggling,Boolean,true,,"Smuggle goods past the patrols.",,,Bar missions
+mr_bar_deliverybareventcreator,Delivery,Boolean,true,,"Carry goods to another market.",,,Bar missions
+mr_bar_ddro,Dead drop,Boolean,true,,"Leave a package at a quiet spot.",,,Bar missions
+mr_bar_ssat,Spy satellite,Boolean,true,,"Deploy a spy satellite.",,,Bar missions
+mr_bar_dcom,Disrupt a competitor,Boolean,true,,"Raid a rival business.",,,Bar missions
+mr_bar_dhi,Disrupt heavy industry,Boolean,true,,"Knock out a heavy industry.",,,Bar missions
+mr_bar_dsp,Disrupt a spaceport,Boolean,true,,"Knock out a spaceport.",,,Bar missions
+mr_bar_tabo,Tactical bombardment,Boolean,true,,"Bombard a colony. Also covers the version Nexerelin puts in its place.",,,Bar missions
+mr_bar_seco,Security codes,Boolean,true,,"Get hold of security codes.",,,Bar missions
+mr_bar_hijack,Hijacking,Boolean,true,,"Steal a ship.",,,Bar missions
+mr_bar_jabr,Jailbreak,Boolean,true,,"Free a prisoner.",,,Bar missions
+mr_bar_extr,Extraction,Boolean,true,,"Bring back someone from hostile ground.",,,Bar missions
+mr_bar_sitm,Blueprint intel,Boolean,true,,"Buy the location of a blueprint to raid.",,,Bar missions
+mr_bar_psb,Pirate system bounty,Boolean,true,,"A bounty on pirate fleets in one system.",,,Bar missions
+mr_bar_mcb,Military bounty,Boolean,true,,"A bounty from the military.",,,Bar missions
+mr_bar_ucb,Underworld bounty,Boolean,true,,"A bounty from the underworld.",,,Bar missions
+mr_bar_lpt,Pilgrim transport,Boolean,true,,"Take Luddic pilgrims to a shrine.",,,Bar missions
+mr_bar_avipt,Angry VIP transport,Boolean,true,,"Take an impatient passenger home.",,,Bar missions
+mr_bar_motr,Mercenaries on the run,Boolean,true,,"Mercenaries want to leave with you.",,,Bar missions
+mr_bar_luddicfarmerbareventcreator,Luddic farmer,Boolean,true,,"A farmer sells food.",,,Bar missions
+mr_bar_luddiccraftbareventcreator,Luddic crafts,Boolean,true,,"Someone sells handmade goods.",,,Bar missions
+mr_bar_diktatlobsterbareventcreator,Volturnian lobster,Boolean,true,,"Someone sells lobster.",,,Bar missions
+mr_bar_corruptplclerksuppliesbareventcreator,Corrupt clerk,Boolean,true,,"A Persean League clerk sells supplies.",,,Bar missions
+mr_bar_quartermastercargoswapbareventcreator,Quartermaster swap,Boolean,true,,"A quartermaster trades goods with you.",,,Bar missions
+mr_bar_tritachloanbareventcreator,Tri-Tachyon loan,Boolean,true,,"Borrow money from Tri-Tachyon.",,,Bar missions
+mr_bar_tritachmajorloanbareventcreator,Major Tri-Tachyon loan,Boolean,true,,"A bigger loan, offered after you repay a smaller one.",,,Bar missions
+mr_header_baronce,One Time Header,Header,Base game: special,,,,,Bar missions
+mr_bar_historianbareventcreator,Historian,Boolean,true,,"The historian who knows where rare finds are. Stays when the repeatable missions are removed.",,,Bar missions
+mr_bar_planetaryshieldbareventcreator,Planetary shield,Boolean,true,,"A one-time lead to a planet with a shield. Stays when the repeatable missions are removed.",,,Bar missions
+mr_bar_scientistaicorebareventcreator,Scientist with an AI core,Boolean,true,,"A one-time meeting. Stays when the repeatable missions are removed.",,,Bar missions
+mr_bar_locrlf,Lost outpost crew,Boolean,true,,"A one-time search for a missing crew. Stays when the repeatable missions are removed.",,,Bar missions

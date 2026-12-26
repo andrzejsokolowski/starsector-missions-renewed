@@ -275,6 +275,15 @@ runs the checks and writes `MissionsRenewed.zip` in this folder. Mod id `mission
   one job type on top of `rewardMult`; builders keep the rolled reward for cargo, goods and marine amounts and use
   the multiplied pay only for advance, payment and penalty.
 
+- Other bar missions (1.7.0, author 2026-12-27): LunaLib tab "Bar missions". `bar/BarMissions` is the catalog: base game
+  types have fixed rows in LunaSettings.csv (REPEATABLE goes with `mr_bar_removeVanilla`, SPECIAL stays), modded ones
+  get a switch at startup through `LunaSettings.SettingsCreator`. Types mods add in code exist only in a campaign, so
+  they are noted in saves/common `missions_renewed_bar_missions.json` (`learn`). A creator that extends a base game one
+  counts as it (`typeOf`: Theory of Toolbox swaps the delivery and AI core scientist creators). Priority missions get
+  no switch and are never removed. `bar/BarMissionFilter` (transient) holds switched-off creators on a 2 day cooldown,
+  never shortening a longer one, removes their offers and clears `$BarCMD_shownEvents` at bars that lost one. Pirate
+  and Luddic Path base rumors have no creator and are left alone.
+
 ## Known limits
 
 - The board event and the contracts are classes in the save, so removing the mod mid-game breaks that

@@ -4,6 +4,7 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.BaseCampaignEventListener;
 import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
+import missionsrenewed.bar.BarMissionFilter;
 import missionsrenewed.bar.MissionBoardBarEvent;
 import missionsrenewed.missions.ContractIntel;
 import missionsrenewed.missions.vip.SightseeingContract;
@@ -21,6 +22,7 @@ public class DeliveryListener extends BaseCampaignEventListener {
 
     @Override
     public void reportPlayerOpenedMarket(MarketAPI market) {
+        BarMissionFilter.apply();
         MissionBoardBarEvent.keepOnBarList(market);
         InteractionDialogAPI dialog = Global.getSector().getCampaignUI().getCurrentInteractionDialog();
         for (ContractIntel contract : ContractIntel.open()) {
