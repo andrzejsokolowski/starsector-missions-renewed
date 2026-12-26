@@ -243,7 +243,9 @@ runs the checks and writes `MissionsRenewed.zip` in this folder. Mod id `mission
   planets without a colony.
 - Defense (1.4.0): only markets with `Misc.getStationIndustry` (author, as More Military Missions); the attack starts
   when the player is within 3000 units of the market or the attackers (was: entering the system, which started an
-  in-system defense while the player was still docked).
+  in-system defense while the player was still docked). Since 1.5.3 the attackers keep `holdQuiet` during the attack
+  too and INTERCEPT the station fleet (author, 2026-12-26: patrols swarmed them while the player watched; More Military
+  Missions keeps its attackers ignored as well). The flags do not stop a fleet from engaging its own order's target.
 - `assist/` (1.4.0, MSR ticket "Mission type: assist"): `AssistContract` ATTACK (enemy orbits a quiet planet, the
   client's fleet holds 2600 units out on the side facing the client's market) or DEFEND (client's fleet orbits, enemy
   holds 2600 out). Both `holdQuiet` until the player is within 1600 units of either, then `wake` and the attacker

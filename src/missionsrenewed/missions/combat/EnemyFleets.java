@@ -316,11 +316,18 @@ public final class EnemyFleets {
         return fleet;
     }
 
-    /** Sends a gathering fleet at its target for `days`. */
-    public static void startAttack(CampaignFleetAPI fleet, SectorEntityToken target, float days) {
-        fleet.getMemoryWithoutUpdate().unset(MemFlags.FLEET_IGNORES_OTHER_FLEETS);
-        fleet.getMemoryWithoutUpdate().unset(MemFlags.FLEET_IGNORED_BY_OTHER_FLEETS);
+    /**
+     * Sends a gathering fleet at its target for `days`. Patrols keep leaving it alone and it keeps ignoring them (author,
+     * 2026-12-26: the market's own fleets swarmed the attackers while the player watched): only the player and the
+     * market's station fight it. The game lets a fleet engage the target of its own order in spite of the flags, so
+     * the order is to intercept the station; without one it goes for the market.
+     */
+    public static void startAttack(CampaignFleetAPI fleet, SectorEntityToken target, CampaignFleetAPI station, float days) {
+        holdQuiet(fleet);
         fleet.clearAssignments();
+        if (station != null && station.isAlive() && station.getContainingLocation() == fleet.getContainingLocation()) {
+            fleet.addAssignment(FleetAssignment.INTERCEPT, station, days, "attacking " + target.getName());
+        }
         fleet.addAssignment(FleetAssignment.ATTACK_LOCATION, target, days, "attacking " + target.getName());
         fleet.addAssignment(FleetAssignment.GO_TO_LOCATION_AND_DESPAWN, target, 30f);
     }

@@ -44,7 +44,8 @@ Requires LunaLib.
   deliver. Something may be waiting there; the terms say who is taking an interest in the route and how much
   ("Pirate interest: Severe").
 - **Defense**: a fleet is gathering outside a market of the client's faction that has a station. It attacks when
-  you come near the market. Destroy it, or leave it with a quarter of its strength. The station fights with you.
+  you come near the market. Destroy it, or leave it with a quarter of its strength. The station fights with you;
+  patrols and other fleets stay out of it.
   The offer shows a glimpse of the fleet.
 - **Famous ship lead**: pay for the location of one named warship. Every warship in the game is sorted by price
   into 8 equal groups, tier 0 the cheapest and tier 7 the most expensive, and the ship is drawn from its tier's

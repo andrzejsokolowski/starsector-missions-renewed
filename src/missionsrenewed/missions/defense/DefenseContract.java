@@ -130,7 +130,7 @@ public class DefenseContract extends ContractIntel implements FleetEventListener
                 || Misc.getDistance(player.getLocation(), fleet.getLocation()) <= ATTACK_RANGE;
         if (!near) return;
         attacking = true;
-        EnemyFleets.startAttack(fleet, target.getPrimaryEntity(), Math.max(5f, durationDays - elapsedDays));
+        EnemyFleets.startAttack(fleet, target.getPrimaryEntity(), Misc.getStationFleet(target), Math.max(5f, durationDays - elapsedDays));
         Global.getSector().getCampaignUI().addMessage("The fleet outside " + target.getName() + " is moving to attack.",
                 Misc.getNegativeHighlightColor());
     }

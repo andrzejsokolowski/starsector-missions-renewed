@@ -1,3 +1,6 @@
+Version 1.5.3 (2026-12-26)
+- Defense: patrols and other fleets no longer attack the enemy fleet on its way to the market. It goes straight for the station, and only you and the station fight it.
+
 Version 1.5.2 (2026-12-26)
 - The tier of a ship deal now goes by the money, not by the size of the ship. A client buying your ship for 61,500 credits is a tier 2 job, and tier 5 means at least 300,000. The same goes for ships sold to you, by their price.
 
