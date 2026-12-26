@@ -13,6 +13,7 @@ import missionsrenewed.missions.Contracts;
 import missionsrenewed.missions.MissionFamily;
 import missionsrenewed.missions.retrieval.RetrievalContract;
 import missionsrenewed.missions.ships.Hulls;
+import missionsrenewed.missions.ships.ShipDealContracts;
 import missionsrenewed.missions.ships.ShipOrderContract;
 import missionsrenewed.tiers.PlayerTier;
 import missionsrenewed.tiers.Proving;
@@ -389,6 +390,8 @@ public class MissionBoardBarEvent extends BaseBarEvent {
             Tier tier = TierTable.pick(random, PlayerTier.estimate(family), Settings.tierPull(), minTier, maxTier);
             if (tier == null) break;
             if (tier.level < family.minTier) continue;
+            // No ship is worth this much here: another draw, instead of a line that falls through.
+            if (family == MissionFamily.SHIP_DEAL && !ShipDealContracts.possible(tier.level)) continue;
             String line = tier.level + "|" + family.name();
             if (seen.add(line)) lines.add(line);
         }

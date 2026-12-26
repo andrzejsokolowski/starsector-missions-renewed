@@ -1,3 +1,6 @@
+Version 1.5.2 (2026-12-26)
+- The tier of a ship deal now goes by the money, not by the size of the ship. A client buying your ship for 61,500 credits is a tier 2 job, and tier 5 means at least 300,000. The same goes for ships sold to you, by their price.
+
 Version 1.5.1 (2026-12-26)
 - Investments no longer count toward the limit of open contracts, and can be signed when you are at the limit.
 - LunaLib: new slider "Open contracts at once", 1 to 20, default 3.

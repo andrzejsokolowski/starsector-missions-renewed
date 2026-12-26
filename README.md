@@ -54,8 +54,9 @@ Requires LunaLib.
   ship's value plus 5 percent per S-mod.
 - **Ship deal**: a client wants one ship from your fleet (never the flagship) and pays well over its value on
   the spot, more for a ship Starship Legends rates as well known; or a client sells you a ship (S-mods from
-  tier 3) below its value, usually used with a few D-mods and cheaper for it, rarely pristine. The offer shows
-  the ship.
+  tier 3) below its value, usually used with a few D-mods and cheaper for it, rarely pristine. The tier goes by
+  the money: what the client pays, or the price you pay, on the Pay column of the tier table below. The offer
+  shows the ship.
 - **Conquest**: capture a market of a faction hostile to the client. Tier 5 and up, and only with
   Nexerelin, which adds invasions. Size 3 at tier 5, size 4 at tier 6, size 5 at tier 7. Story markets are
   never targets.

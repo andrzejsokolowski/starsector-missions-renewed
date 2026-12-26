@@ -57,6 +57,16 @@ public final class TierTable {
     }
 
     /**
+     * Whether an amount of credits belongs to this tier, by the reward column (1.5.2, ship deals): at least the tier's
+     * minimum and below the next tier's, so every amount has a tier. Tier 0 has no floor, the top tier no ceiling.
+     */
+    public static boolean moneyFits(int level, float credits) {
+        Tier tier = get(level), next = get(level + 1);
+        if (tier == null) return false;
+        return (level == 0 || credits >= tier.rewardMin) && (next == null || credits < next.rewardMin);
+    }
+
+    /**
      * A tier by weight, leaning toward playerTier (see PlayerTier.leanMult), or null when
      * no tier lies in [minTier, maxTier]. A playerTier of -1 or a pull of 0 gives the plain weights.
      */

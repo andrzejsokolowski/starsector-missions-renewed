@@ -132,13 +132,15 @@ runs the checks and writes `MissionsRenewed.zip` in this folder. Mod id `mission
     (0.8.2, Andrzej's percentile rule): every usable warship base hull (no freighter, tanker, liner or transport
     hints) sorted by base value, cut into 8 equal slices, the tier's slice drawn evenly. `Hulls.famousSMods`:
     1 / 2 / 3 S-mods at tiers 0-2 / 3-5 / 6-7. The lead fee is capped at half the tier's `rewardMax`.
-    `ships/Hulls` picks stock variants by the tier's DP
-    band (`Hulls.DP_BAND`), skipping stations, modules, unboardable, hidden, civilian, automated and D-hulls.
-  - `ships/ShipWantedContract` (0.8.0: a client wants one named ship from the player's fleet in the tier's DP band,
+    `ships/Hulls` picks stock variants by a hull test
+    (`pickVariant`), skipping stations, modules, unboardable, hidden, civilian, automated and D-hulls.
+  - `ships/ShipWantedContract` (0.8.0: a client wants one named ship from the player's fleet whose pay fits the tier,
     never the flagship; pays hull value x (1.3 + 0.05 x tier) x Starship Legends fame on signing) and
     `ShipSaleContract` (client sells the player a ship; completes on signing; since 0.8.1 pristine only 15
     percent of the time, otherwise 1 to 4 D-mods from `conditionSeed` and 7 percent of hull value off per D-mod). `ShipDealContracts` picks
-    one of the two. `ShipOrderContract` + `bar/HandOverBarEvent` (0.6.0 hull orders) stay only for old saves.
+    one of the two. Tier by money (1.5.2, author 2026-12-26; was the ship's DP): the pay or the sale price, before the
+    LunaLib multipliers, from the tier's reward min up to the next tier's (`TierTable.moneyFits`). The board skips a
+    ship deal tier with no ship at all (`ShipDealContracts.possible`): no base-game ship is worth tier 7. `ShipOrderContract` + `bar/HandOverBarEvent` (0.6.0 hull orders) stay only for old saves.
   - `compat/Legends` reads Starship Legends fame (`RepRecord.getTier().ordinal()`, 0 to 5) through
     `LegendsBridge`, the only class that names its types, compiled against its jar (`compileOnly`) and only
     called when the mod is enabled.

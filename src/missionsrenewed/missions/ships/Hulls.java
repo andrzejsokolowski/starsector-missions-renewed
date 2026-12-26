@@ -16,34 +16,22 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /**
- * Ships for famous ship leads and ship deals, picked by deployment points per tier from every installed
+ * Ships for famous ship leads and ship deals, picked by hull value from every installed
  * mod's stock variants. Left out: stations, modules, ships with modules, unboardable and hidden hulls,
  * civilian hulls, automated hulls (they need a skill to fly) and D-hulls.
  */
 public final class Hulls {
-
-    /** [min, max] deployment points of the ship per tier, 0 to 7. */
-    private static final float[][] DP_BAND = {
-            {3, 8}, {6, 12}, {10, 18}, {15, 26}, {22, 35}, {30, 45}, {40, 60}, {50, 999}
-    };
 
     private static List<String> usable;
     private static final int TIERS = 8;
 
     private Hulls() {}
 
-    public static float minDP(int tier) {
-        return DP_BAND[clamp(tier)][0];
-    }
-
-    public static float maxDP(int tier) {
-        return DP_BAND[clamp(tier)][1];
-    }
-
     private static int clamp(int tier) {
-        return Math.max(0, Math.min(DP_BAND.length - 1, tier));
+        return Math.max(0, Math.min(TIERS - 1, tier));
     }
 
     /** Deployment points of a hull, as the refit screen shows them. */
@@ -81,17 +69,16 @@ public final class Hulls {
     }
 
     /**
-     * A stock variant whose hull fits the tier's DP band, or null. With baseHulls, only those hulls (by base
+     * A stock variant whose hull passes the test, or null. With baseHulls, only those hulls (by base
      * hull id) count. Each hull is equally likely, however many variants it has.
      */
-    public static String pickVariant(int tier, Collection<String> baseHulls, Random random) {
+    public static String pickVariant(Predicate<ShipHullSpecAPI> fits, Collection<String> baseHulls, Random random) {
         WeightedRandomPicker<String> picker = new WeightedRandomPicker<>(random);
         java.util.Map<String, Integer> perHull = new java.util.HashMap<>();
         List<String> fitting = new ArrayList<>();
         for (String id : usableVariants()) {
             ShipHullSpecAPI hull = Global.getSettings().getVariant(id).getHullSpec();
-            float dp = dp(hull);
-            if (dp < minDP(tier) || dp > maxDP(tier)) continue;
+            if (!fits.test(hull)) continue;
             if (baseHulls != null && !baseHulls.contains(hull.getBaseHullId())) continue;
             fitting.add(id);
             perHull.merge(hull.getBaseHullId(), 1, Integer::sum);
@@ -100,6 +87,14 @@ public final class Hulls {
             picker.add(id, 1f / perHull.get(Global.getSettings().getVariant(id).getHullSpec().getBaseHullId()));
         }
         return picker.pick();
+    }
+
+    /** Whether any usable stock variant's hull passes the test. */
+    static boolean anyVariant(Predicate<ShipHullSpecAPI> fits) {
+        for (String id : usableVariants()) {
+            if (fits.test(Global.getSettings().getVariant(id).getHullSpec())) return true;
+        }
+        return false;
     }
 
     /**
@@ -121,7 +116,7 @@ public final class Hulls {
             variantsByHull.computeIfAbsent(base, k -> new ArrayList<>()).add(id);
             valueByHull.merge(base, hull.getBaseValue(), Math::max);
         }
-        if (variantsByHull.isEmpty()) return pickVariant(tier, null, random);
+        if (variantsByHull.isEmpty()) return pickVariant(hull -> true, null, random);
         List<String> hulls = new ArrayList<>(variantsByHull.keySet());
         // Sorted the same way every time, so a seeded board rolls the same ship after a reload.
         hulls.sort((a, b) -> {
