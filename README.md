@@ -18,7 +18,7 @@ Requires LunaLib.
 - An offer for a job somewhere else shows a small map of the place under the client, as vanilla bar missions
   do. Its "Show intel" button opens the intel screen at that place, where you can lay in a course. Famous ship
   leads show the ship and have a "Look at the map" option.
-- You can hold 3 contracts at once. Open contracts are in the intel screen under Missions, with an
+- You can hold 3 contracts at once (a setting, 1 to 20). Investments do not count. Open contracts are in the intel screen under Missions, with an
   Abandon button.
 
 ## Job types
@@ -155,6 +155,7 @@ the table says.
 - Proving yourself (on by default): tiers open two at a time (a setting). Tiers 0 and 1 are open from the
   start; 3 contracts (a setting) of tier 0 or higher open 2 and 3, 3 of tier 2 or higher open 4 and 5, 3 of
   tier 4 or higher open 6 and 7. Ship purchases and sales and investments do not count.
+- Open contracts at once: 1 to 20, 3 by default. Investments do not count.
 - Job types: turn each one on or off.
 - Reward multiplier and enemy strength multiplier.
 - Debug: test mode, off by default. Every bar gets a mission board with an option to spawn any job type at any tier (ignoring

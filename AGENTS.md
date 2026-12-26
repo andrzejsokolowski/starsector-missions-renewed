@@ -53,7 +53,8 @@ runs the checks and writes `MissionsRenewed.zip` in this folder. Mod id `mission
   missions are on ticket MSR-1.
 - `src/missionsrenewed/missions/ContractIntel` - base for every signed contract: advance on signing,
   payment on success, penalty on failure or abandon (taken even into debt), reputation with the client's
-  faction, deadline, at most `MAX_OPEN` (3) at once, Abandon button in the intel screen. Each type also
+  faction, deadline, at most `Settings.maxOpen` at once (LunaLib `mr_maxOpen`, 1 to 20,
+  default 3; investments return false from `countsTowardLimit`, 1.5.1), Abandon button in the intel screen. Each type also
   writes its own bar offer (`addOfferText`, `addOfferTerms`, `cannotSignReason`), shown by `bar/OfferScreen`.
 - `src/missionsrenewed/missions/delivery/` - `DeliveryContract` (bring N units to a destination; docking
   there with all of it completes the job) and its types: `hauling/HaulingContract` (kept in the old

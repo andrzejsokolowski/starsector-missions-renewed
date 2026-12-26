@@ -5,6 +5,7 @@ import com.fs.starfarer.api.campaign.OptionPanelAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.TextPanelAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
+import missionsrenewed.Settings;
 import missionsrenewed.missions.ContractIntel;
 
 /**
@@ -53,8 +54,9 @@ final class OfferScreen {
         escapeTo(options, backId);
 
         String reason = null;
-        if (!ignoreLimit && ContractIntel.open().size() >= ContractIntel.MAX_OPEN) {
-            reason = "You already hold " + ContractIntel.MAX_OPEN + " open contracts.";
+        int limit = Settings.maxOpen();
+        if (!ignoreLimit && contract.countsTowardLimit() && ContractIntel.openTowardLimit() >= limit) {
+            reason = "You already hold " + limit + (limit == 1 ? " open contract." : " open contracts.");
         }
         if (reason == null) reason = contract.cannotSignReason();
         if (reason != null) {

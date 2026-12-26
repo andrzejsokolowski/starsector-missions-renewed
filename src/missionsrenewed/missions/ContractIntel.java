@@ -43,9 +43,6 @@ import java.util.Set;
  */
 public abstract class ContractIntel extends BaseIntelPlugin {
 
-    /** Most contracts a player can hold at once (design answer 12). */
-    public static final int MAX_OPEN = 3;
-
     protected static final Object BUTTON_ABANDON = new String("mr_abandon");
     protected static final Object BUTTON_TEST_COMPLETE = new String("mr_test_complete");
     protected static final Object BUTTON_TEST_FAIL = new String("mr_test_fail");
@@ -88,6 +85,20 @@ public abstract class ContractIntel extends BaseIntelPlugin {
             if (intel instanceof ContractIntel && ((ContractIntel) intel).isActive()) result.add((ContractIntel) intel);
         }
         return result;
+    }
+
+    /** Open contracts that count toward the limit (Settings.maxOpen). */
+    public static int openTowardLimit() {
+        int count = 0;
+        for (ContractIntel contract : open()) {
+            if (contract.countsTowardLimit()) count++;
+        }
+        return count;
+    }
+
+    /** False for contracts that only wait (investments): they take no slot and can be signed with all slots full. */
+    public boolean countsTowardLimit() {
+        return true;
     }
 
     public boolean isActive() {

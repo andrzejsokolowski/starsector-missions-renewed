@@ -83,6 +83,11 @@ public final class Settings {
         return Math.max(1, Math.min(7, integer("mr_provingStep", 2)));
     }
 
+    /** Most contracts open at once (design answer 12: 3). Investments don't count (1.5.1). */
+    public static int maxOpen() {
+        return Math.max(1, integer("mr_maxOpen", 3));
+    }
+
     /** Test mode: every bar offers any contract on request, and the intel screen can finish or fail one at once. */
     public static boolean testMode() {
         return bool("mr_testMode", false);

@@ -1,3 +1,7 @@
+Version 1.5.1 (2026-12-26)
+- Investments no longer count toward the limit of open contracts, and can be signed when you are at the limit.
+- LunaLib: new slider "Open contracts at once", 1 to 20, default 3.
+
 Version 1.5.0 (2026-12-25)
 - Each job type now has its own tier, based on what it needs. Hauling looks at your cargo space, fuel runs at your fuel tanks, crew transport at your spare crew quarters, marine operations at your marines and the room for more, investments mostly at your credits, and combat, defense, assist and conquest mostly at your warships. Expeditions look at cargo space and warships, contributions at cargo space and credits. Ship leads, ship deals, salvage leads and retrievals still use the blend of warships, colony income and credits.
 - New: hassle money. Jobs pay extra for the distance and for the capacity they need, no matter what the goods are worth: 30 credits per unit of cargo, 50 per unit of fuel, 90 per worker or marine. A job for 2,000 units of ore over 8 light years pays about 120,000 (was about 62,000).

@@ -59,6 +59,11 @@ public class InvestmentContract extends ContractIntel {
     }
 
     @Override
+    public boolean countsTowardLimit() {
+        return false;
+    }
+
+    @Override
     protected MarketAPI clientMarket() {
         return origin;
     }
