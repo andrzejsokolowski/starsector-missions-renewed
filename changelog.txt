@@ -1,3 +1,6 @@
+Version 1.7.1 (2026-12-27)
+- Retrieval: scavengers and guard fleets now hide at the site and come out when you explore it, instead of flying next to it. Patrols and other fleets can no longer beat them for you. The contract in the intel screen says how strong they are.
+
 Version 1.7.0 (2026-12-27)
 - New LunaLib tab, Bar missions, for the missions bars offer besides the mission board.
 - Remove repeatable base game missions (off by default): bars stop offering cheap goods, smuggling, deliveries, pilgrims, loans, bounties and the rest of the 32 base game missions that keep coming back. Mission boards, missions from other mods, one-time missions and story missions stay.

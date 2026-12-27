@@ -183,7 +183,11 @@ runs the checks and writes `MissionsRenewed.zip` in this folder. Mod id `mission
     `retrieved` is set (backup: the site left the map). From then the client's board lists "Hand over ..."
     (`bar/RetrievalHandOverBarEvent`); docking hands nothing over, so keeping stays a choice. Penalties: never
     retrieved = advance + 40 percent of the pay; retrieved and kept (intel button or deadline) = advance + the
-    items' worth. Tiers 0-1 use the client's own system when it can hold a contract; guards by tier from none to an
+    items' worth. Tiers 0-1 use the client's own system when it can hold a contract. Guards hide in the site since 1.7.1
+    (author, 2026-12-27: a system's patrols beat the scavengers before the player came): the site's memory has
+    `$missions_renewed_guards`, `data/campaign/rules.csv` sends "Explore" to `rulecmd/MRSiteGuards`, which opens the
+    encounter with `RetrievalContract.hiddenGuards` (built then, from the seed); the site's own automated defenses
+    come after. Guards by tier from none to an
     anonymous `pickEnemy` fleet at 60-110 percent of the tier's DP.
   - `MissionFamily.minTier` + `Contracts.canOffer(family, market, tier)`: the bar draws the type first and skips it when the
     tier drawn for it is below its minimum (1.5.0). Test mode greys out tiers below a type's minimum.

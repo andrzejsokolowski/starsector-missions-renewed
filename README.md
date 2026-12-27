@@ -69,6 +69,7 @@ Requires LunaLib.
   Domain-era motherships, each with its own salvage on top, and some with their own automated defenses. The
   items are a random mix by tier: gamma and beta cores low, alpha cores at tiers 3 and 4, colony items (other
   mods' too) from tier 5, rarely an Omega core at tier 7. Higher tiers send you further, with stronger guards.
+  Guards hide at the site and come out when you explore it, so no patrol can beat them for you.
   Hand the items over at the client's mission board for the pay, or keep them and pay their worth as the
   penalty. Sites, items and AI core worth are in data/config/missions_renewed/retrieval.json.
 - **Assist**: fight alongside a fleet of the client's faction. Either the client's fleet waits for you near a

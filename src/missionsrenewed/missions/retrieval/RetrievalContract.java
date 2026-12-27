@@ -9,6 +9,7 @@ import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.SpecialItemData;
 import com.fs.starfarer.api.campaign.SpecialItemSpecAPI;
 import com.fs.starfarer.api.campaign.TextPanelAPI;
+import com.fs.starfarer.api.campaign.comm.IntelInfoPlugin;
 import com.fs.starfarer.api.campaign.econ.CommoditySpecAPI;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.campaign.listeners.ExtraSalvageShownListener;
@@ -17,6 +18,7 @@ import com.fs.starfarer.api.impl.campaign.procgen.SalvageEntityGenDataSpec;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.impl.campaign.procgen.themes.BaseThemeGenerator;
+import com.fs.starfarer.api.impl.campaign.rulecmd.salvage.FleetAdvanceScript;
 import com.fs.starfarer.api.impl.campaign.rulecmd.salvage.special.BaseSalvageSpecial;
 import com.fs.starfarer.api.ui.SectorMapAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
@@ -36,7 +38,8 @@ import java.util.Random;
  * Retrieval (MSR-32): the client wants items back (AI cores, colony items, rarely an Omega core) that sit in the
  * salvage of a cache or a derelict station near a planet. Signing puts the site in place with the items as extra
  * salvage, plus the site's own normal salvage, which the player keeps either way. Guards: none, scavengers or an
- * anonymous fleet orbiting the site, by tier.
+ * anonymous fleet, by tier. They hide in the site until the player explores it (MRSiteGuards), never a fleet on the map:
+ * patrols of a colonised system beat one before the player came (author, 2026-12-27).
  *
  * Salvaging the site shows the items in the loot screen (ExtraSalvageShownListener). From then the client's mission
  * board has a "Hand over" line (RetrievalHandOverBarEvent), which pays. Docking alone never hands anything over, so
@@ -47,6 +50,9 @@ public class RetrievalContract extends ContractIntel implements ExtraSalvageShow
 
     private static final String IMPORTANT_REASON = "missions_renewed_retrieval";
     private static final Object UPDATE_RETRIEVED = new String("mr_retrieved");
+
+    /** Set on a site while guards hide in it; rules.csv (mr_siteGuardsMeet) reads it. */
+    public static final String GUARDS_KEY = "$missions_renewed_guards";
 
     static final int GUARDS_NONE = 1, GUARDS_SCAVENGERS = 2, GUARDS_FLEET = 3;
 
@@ -83,7 +89,10 @@ public class RetrievalContract extends ContractIntel implements ExtraSalvageShow
     private final int keepPenalty;
 
     private SectorEntityToken site;
+    /** Contracts signed before 1.7.1: guards flying at the site. */
     private CampaignFleetAPI guardFleet;
+    /** The guards hidden in the site, built when the player first meets them. */
+    private CampaignFleetAPI hidden;
     /** The items were shown in the site's loot screen: from now on the client waits for them. */
     private boolean retrieved;
 
@@ -278,12 +287,55 @@ public class RetrievalContract extends ContractIntel implements ExtraSalvageShow
         Misc.makeImportant(site, IMPORTANT_REASON);
         Global.getSector().getListenerManager().addListener(this);
 
-        if (guards == GUARDS_SCAVENGERS) {
-            guardFleet = EnemyFleets.scavengers(tier, guardDeployment, site, random);
-        } else if (guards == GUARDS_FLEET && guardKey != null) {
-            guardFleet = EnemyFleets.spawn(guardKey, tier, guardDeployment, site, EnemyFleets.ANONYMOUS_NAME,
-                    durationDays + 30f, random);
+        if (guards == GUARDS_SCAVENGERS || guards == GUARDS_FLEET) site.getMemoryWithoutUpdate().set(GUARDS_KEY, true);
+    }
+
+    // ----- the guards -----
+
+    /** The open contract whose site this is, or null. */
+    public static RetrievalContract at(SectorEntityToken entity) {
+        for (IntelInfoPlugin intel : Global.getSector().getIntelManager().getIntel(RetrievalContract.class)) {
+            RetrievalContract contract = (RetrievalContract) intel;
+            if (contract.isActive() && contract.site == entity) return contract;
         }
+        return null;
+    }
+
+    private boolean guardsWaiting() {
+        return site != null && site.getMemoryWithoutUpdate().getBoolean(GUARDS_KEY);
+    }
+
+    /** The guards, ready to meet the player at the site. Null when there are none or they cannot be built. */
+    public CampaignFleetAPI hiddenGuards() {
+        if (!guardsWaiting()) return null;
+        if (hidden == null) {
+            Random random = Misc.getRandom(seed, 5);
+            hidden = guards == GUARDS_SCAVENGERS ? EnemyFleets.buildScavengers(tier, guardDeployment, site, random)
+                    : EnemyFleets.build(guardKey, tier, guardDeployment, site, EnemyFleets.ANONYMOUS_NAME, random);
+            if (hidden == null) return null;
+            hidden.clearAbilities();
+        }
+        hidden.setLocation(site.getLocation().x, site.getLocation().y);
+        return hidden;
+    }
+
+    public void guardsBeaten() {
+        site.getMemoryWithoutUpdate().unset(GUARDS_KEY);
+        site.removeScriptsOfClass(FleetAdvanceScript.class);
+        hidden = null;
+    }
+
+    /** The player left them standing. After a fight they repair as days pass, as the game does with a site's own defenses. */
+    public void guardsRemain(boolean fought) {
+        if (hidden == null) return;
+        hidden.clearAssignments();
+        if (fought && !site.hasScriptOfClass(FleetAdvanceScript.class)) {
+            hidden.setDoNotAdvanceAI(true);
+            hidden.setContainingLocation(site.getContainingLocation());
+            site.addScript(new FleetAdvanceScript(hidden));
+        }
+        // Far from any terrain; hiddenGuards() brings them back to the site.
+        hidden.setLocation(1000000f, 1000000f);
     }
 
     /** The game shows a site's extra salvage in its loot screen: the items are out, the client waits for them. */
@@ -339,6 +391,7 @@ public class RetrievalContract extends ContractIntel implements ExtraSalvageShow
         Global.getSector().getListenerManager().removeListener(this);
         if (origin != null && origin.getPrimaryEntity() != null) Misc.makeUnimportant(origin.getPrimaryEntity(), IMPORTANT_REASON);
         if (site != null) {
+            guardsBeaten();
             Misc.makeUnimportant(site, IMPORTANT_REASON);
             // Never salvaged: someone else got to it.
             if (!retrieved && site.isAlive()) {
@@ -407,9 +460,9 @@ public class RetrievalContract extends ContractIntel implements ExtraSalvageShow
             text.addPara("\"Its old automated defenses may still be awake.\"");
         }
         if (guards == GUARDS_SCAVENGERS) {
-            text.addPara("\"Scavengers found the place. They're cutting at the hull, but they haven't got in yet.\"");
+            text.addPara("\"Scavengers found the place. You won't see them on approach, but they're there, and they won't share.\"");
         } else if (guards == GUARDS_FLEET) {
-            text.addPara("\"Someone has parked a fleet on it. Armed, and not friendly.\"");
+            text.addPara("\"Someone hid a fleet there. You won't see it until you go in. Armed, and not friendly.\"");
         } else {
             text.addPara("\"Nobody else knows it's there. Keep it that way.\"");
         }
@@ -428,9 +481,9 @@ public class RetrievalContract extends ContractIntel implements ExtraSalvageShow
                     Misc.getRoundedValueMaxOneAfterDecimal(Misc.getDistanceLY(origin.getPrimaryEntity(), anchor)));
         }
         if (guards == GUARDS_SCAVENGERS) {
-            info.addPara("Scavengers at the site: about %s DP", 0f, h, roundDp(guardDeployment));
+            info.addPara("Scavengers hiding at the site: about %s DP", 0f, h, roundDp(guardDeployment));
         } else if (guards == GUARDS_FLEET) {
-            info.addPara("Armed fleet at the site: about %s DP", 0f, Misc.getNegativeHighlightColor(), roundDp(guardDeployment));
+            info.addPara("Armed fleet hiding at the site: about %s DP", 0f, Misc.getNegativeHighlightColor(), roundDp(guardDeployment));
         } else {
             info.addPara("No guards reported", 0f);
         }
@@ -510,6 +563,10 @@ public class RetrievalContract extends ContractIntel implements ExtraSalvageShow
         } else {
             info.addPara(client.getNameString() + " of " + origin.getName() + " wants " + itemsPhrase() + " back from "
                     + siteName() + " near " + place() + ".", 10f);
+            if (guardsWaiting()) {
+                info.addPara((guards == GUARDS_SCAVENGERS ? "Scavengers hide" : "An armed fleet hides")
+                        + " at the site: about %s DP.", 10f, Misc.getNegativeHighlightColor(), roundDp(guardDeployment));
+            }
         }
     }
 

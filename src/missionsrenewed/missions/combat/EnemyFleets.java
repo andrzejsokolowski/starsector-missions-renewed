@@ -337,6 +337,16 @@ public final class EnemyFleets {
      * officers, hostile to the player. Null when they cannot be built.
      */
     public static CampaignFleetAPI scavengers(int tier, float deployment, SectorEntityToken anchor, Random random) {
+        CampaignFleetAPI fleet = buildScavengers(tier, deployment, anchor, random);
+        if (fleet == null) return null;
+        anchor.getContainingLocation().addEntity(fleet);
+        fleet.setLocation(anchor.getLocation().x, anchor.getLocation().y);
+        fleet.addAssignment(FleetAssignment.ORBIT_AGGRESSIVE, anchor, 1000f, "picking over the debris");
+        return fleet;
+    }
+
+    /** The scavengers of scavengers(), not yet in any location. */
+    public static CampaignFleetAPI buildScavengers(int tier, float deployment, SectorEntityToken anchor, Random random) {
         if (Global.getSector().getFaction(Factions.SCAVENGERS) == null) return null;
         CampaignFleetAPI fleet;
         try {
@@ -359,9 +369,6 @@ public final class EnemyFleets {
         fleet.getMemoryWithoutUpdate().set(MemFlags.MEMORY_KEY_NO_JUMP, true);
         fleet.getMemoryWithoutUpdate().set(MemFlags.MEMORY_KEY_NO_REP_IMPACT, true);
         fleet.getMemoryWithoutUpdate().set(MemFlags.MEMORY_KEY_LOW_REP_IMPACT, true);
-        anchor.getContainingLocation().addEntity(fleet);
-        fleet.setLocation(anchor.getLocation().x, anchor.getLocation().y);
-        fleet.addAssignment(FleetAssignment.ORBIT_AGGRESSIVE, anchor, 1000f, "picking over the debris");
         return fleet;
     }
 
