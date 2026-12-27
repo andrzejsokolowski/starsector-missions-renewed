@@ -50,7 +50,7 @@ Requires LunaLib.
   The offer shows a glimpse of the fleet.
 - **Famous ship lead**: pay for the location of one named warship. Every warship in the game is sorted by price
   into 8 equal groups, tier 0 the cheapest and tier 7 the most expensive, and the ship is drawn from its tier's
-  group. It is a pristine derelict you can recover (unguarded, watched by scavengers, or guarded by a fleet;
+  group. It is a pristine derelict you can recover (unguarded, or with scavengers or a fleet hiding at it;
   high tier derelicts usually lie in dangerous systems), or the flagship of a hostile fleet, always recoverable
   once beaten. Always S-modded: 1 at tiers 0 to 2, 2 at 3 to 5, 3 at 6 and 7. The lead costs 40 percent of the
   ship's value plus 5 percent per S-mod.
@@ -63,7 +63,8 @@ Requires LunaLib.
   Nexerelin, which adds invasions. Size 3 at tier 5, size 4 at tier 6, size 5 at tier 7. Story markets are
   never targets.
 - **Salvage lead**: pay for the location of a debris field. Its loot grows with the tier, with colony items,
-  AI cores and blueprints at high tiers. A few battered scavenger ships are already there.
+  AI cores and blueprints at high tiers. A few battered scavenger
+  ships hide in it and come out when you assess it.
 - **Retrieval**: salvage the client's items from a site and bring them back. The site is drawn at random by
   tier: caches, Domain-era probes and survey ships, mining stations, orbital habitats, research stations and
   Domain-era motherships, each with its own salvage on top, and some with their own automated defenses. The

@@ -1,5 +1,5 @@
 id,trigger,conditions,script,text,options,notes
-# Retrieval contracts: guards hidden in the site come out before anything else happens there,,,,,,
+# Retrieval contracts and famous ship and salvage leads: guards hidden in the site come out before anything else happens there,,,,,,
 mr_siteGuardsMeet,DialogOptionSelected,"$option == salExplore
 $missions_renewed_guards score:1000",MRSiteGuards,,,
 mr_siteGuardsBeaten,MRSiteGuardsBeaten,,"SalvageGenFromSeed

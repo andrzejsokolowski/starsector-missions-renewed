@@ -27,6 +27,7 @@ import com.fs.starfarer.api.util.Misc;
 import missionsrenewed.missions.ContractIntel;
 import missionsrenewed.missions.Places;
 import missionsrenewed.missions.combat.EnemyFleets;
+import missionsrenewed.missions.combat.HiddenGuards;
 import missionsrenewed.missions.ships.Hulls;
 
 import java.awt.Color;
@@ -35,7 +36,7 @@ import java.util.Random;
 /**
  * Pay for the location of one named ship. Either a pristine derelict to recover (unguarded, watched by
  * scavengers, or guarded by a fleet), or the flagship of a hostile fleet, which the game always offers for
- * recovery once it is beaten. The prize is the ship. The price of the lead is the advance, paid by the player.
+ * recovery once it is beaten. A derelict's guards hide at it until the player explores it (HiddenGuards). The prize is the ship. The price of the lead is the advance, paid by the player.
  * No payment, no penalty.
  */
 public class ShipLeadContract extends ContractIntel implements FleetEventListener {
@@ -60,6 +61,7 @@ public class ShipLeadContract extends ContractIntel implements FleetEventListene
     private final int fee;
 
     private SectorEntityToken derelict;
+    /** The famous ship's own fleet, or the guards of a derelict signed for before 1.7.2, which fly at it. */
     private CampaignFleetAPI fleet;
     private String famousMemberId;
     private boolean playerFought;
@@ -146,10 +148,9 @@ public class ShipLeadContract extends ContractIntel implements FleetEventListene
         Misc.setSalvageSpecial(derelict, recovery);
         Misc.makeImportant(derelict, IMPORTANT_REASON);
         if (guards == GUARDS_SCAVENGERS) {
-            fleet = EnemyFleets.scavengers(tier, escortDeployment, derelict, random);
-        } else if (escortKey != null && guards != GUARDS_NONE) {
-            fleet = EnemyFleets.spawn(escortKey, tier, escortDeployment, derelict, EnemyFleets.ANONYMOUS_NAME,
-                    durationDays + 30f, random);
+            HiddenGuards.hide(derelict, null, tier, escortDeployment, seed);
+        } else if (guarded()) {
+            HiddenGuards.hide(derelict, escortKey, tier, escortDeployment, seed);
         }
     }
 
@@ -218,6 +219,7 @@ public class ShipLeadContract extends ContractIntel implements FleetEventListene
     protected void onEnded(State result) {
         if (derelict != null) {
             Misc.makeUnimportant(derelict, IMPORTANT_REASON);
+            HiddenGuards.clear(derelict);
             // The lead went cold: someone else got to it.
             if (result != State.COMPLETED && derelict.isAlive()) Misc.fadeAndExpire(derelict);
         }
@@ -238,9 +240,9 @@ public class ShipLeadContract extends ContractIntel implements FleetEventListene
         if (flagship) {
             text.addPara("\"Its crew won't hand it over. You'll have to take it from them.\"");
         } else if (guards == GUARDS_SCAVENGERS) {
-            text.addPara("\"Scavengers have been sniffing around it. They won't give it up for free.\"");
+            text.addPara("\"Scavengers found it first. You won't see them on approach, but they're there, and they won't share.\"");
         } else if (guarded()) {
-            text.addPara("\"Someone's sitting on it. Armed, and not friendly.\"");
+            text.addPara("\"Someone hid a fleet there. You won't see it until you go in. Armed, and not friendly.\"");
         } else {
             text.addPara("\"Nobody else knows about it yet. Get there before that changes.\"");
         }
@@ -258,9 +260,9 @@ public class ShipLeadContract extends ContractIntel implements FleetEventListene
         if (flagship) {
             info.addPara("Flagship of a hostile fleet: about %s DP", 0f, h, roundDp(escortDeployment + Hulls.dp(hull())));
         } else if (guards == GUARDS_SCAVENGERS) {
-            info.addPara("Derelict, scavengers nearby: about %s DP", 0f, h, roundDp(escortDeployment));
+            info.addPara("Derelict, scavengers hiding at it: about %s DP", 0f, h, roundDp(escortDeployment));
         } else if (guarded()) {
-            info.addPara("Derelict, guarded: about %s DP", 0f, Misc.getNegativeHighlightColor(), roundDp(escortDeployment));
+            info.addPara("Derelict, armed fleet hiding at it: about %s DP", 0f, Misc.getNegativeHighlightColor(), roundDp(escortDeployment));
         } else {
             info.addPara("Derelict, no guards reported", 0f);
         }
@@ -333,6 +335,10 @@ public class ShipLeadContract extends ContractIntel implements FleetEventListene
         info.addImage(hull().getSpriteName(), width, 80f, 10f);
         info.addPara("The " + shipName + ", " + Hulls.aClassName(hull()) + (flagship ? ", leads a fleet near " : ", drifts near ")
                 + place() + ".", 10f);
+        if (HiddenGuards.waiting(derelict)) {
+            info.addPara((guards == GUARDS_SCAVENGERS ? "Scavengers hide" : "An armed fleet hides")
+                    + " at the derelict: about %s DP.", 10f, Misc.getNegativeHighlightColor(), roundDp(escortDeployment));
+        }
     }
 
     @Override

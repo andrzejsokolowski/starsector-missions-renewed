@@ -1,3 +1,8 @@
+Version 1.7.2 (2026-12-27)
+- Famous ship leads: the scavengers or the fleet guarding a derelict now hide at it and come out when you explore it, instead of flying next to it. A famous ship that leads its own fleet still flies with that fleet.
+- Salvage leads: the scavengers now hide in the debris field and come out when you assess it.
+- Patrols and other fleets can no longer beat these guards for you. The lead in the intel screen says how strong they are.
+
 Version 1.7.1 (2026-12-27)
 - Retrieval: scavengers and guard fleets now hide at the site and come out when you explore it, instead of flying next to it. Patrols and other fleets can no longer beat them for you. The contract in the intel screen says how strong they are.
 

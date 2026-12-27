@@ -15,7 +15,7 @@ import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
 import missionsrenewed.missions.ContractIntel;
 import missionsrenewed.missions.Places;
-import missionsrenewed.missions.combat.EnemyFleets;
+import missionsrenewed.missions.combat.HiddenGuards;
 
 import java.awt.Color;
 import java.util.Random;
@@ -23,8 +23,8 @@ import java.util.Random;
 /**
  * Pay for the location of a debris field. Signing puts the field in place, loaded with salvage by tier:
  * common goods worth lootValue, plus rolls on rarer drop groups from tier 1 (colony items, AI cores, weapons,
- * hull mods, blueprints; more rolls at higher tiers). A small scavenger fleet of battered, officerless ships picks
- * at the field, hostile to the player, sized at a quarter of the tier's DP. Reaching the field completes the
+ * hull mods, blueprints; more rolls at higher tiers). A small scavenger fleet of battered, officerless ships hides
+ * in the field until the player assesses it (HiddenGuards), sized at a quarter of the tier's DP. Reaching the field completes the
  * lead; the loot comes through the game's own salvage screen. The field fades if the lead runs out first.
  */
 public class SalvageLeadContract extends ContractIntel {
@@ -52,6 +52,7 @@ public class SalvageLeadContract extends ContractIntel {
     private final int scavengerDeployment;
 
     private SectorEntityToken debris;
+    /** Leads signed before 1.7.2: scavengers flying at the field. */
     private CampaignFleetAPI scavengers;
 
     SalvageLeadContract(int tier, PersonAPI client, MarketAPI origin, SectorEntityToken anchor, int lootValue, float radius,
@@ -101,7 +102,7 @@ public class SalvageLeadContract extends ContractIntel {
         for (Object[] drop : extras) debris.addDropRandom((String) drop[0], (Integer) drop[1]);
         debris.setCircularOrbit(anchor, random.nextFloat() * 360f, anchor.getRadius() + radius + 300f, 60f);
         Misc.makeImportant(debris, IMPORTANT_REASON);
-        if (scavengerDeployment > 0) scavengers = EnemyFleets.scavengers(tier, scavengerDeployment, debris, random);
+        if (scavengerDeployment > 0) HiddenGuards.hide(debris, null, tier, scavengerDeployment, seed);
     }
 
     @Override
@@ -131,6 +132,7 @@ public class SalvageLeadContract extends ContractIntel {
         Misc.makeUnimportant(debris, IMPORTANT_REASON);
         if (result != State.COMPLETED && debris.isAlive()) Misc.fadeAndExpire(debris);
         // Scavengers left behind by a lead gone cold leave with it; at a found field they stay until beaten.
+        if (result != State.COMPLETED) HiddenGuards.clear(debris);
         if (result != State.COMPLETED && scavengers != null && scavengers.getContainingLocation() != null
                 && scavengers.getBattle() == null && !scavengers.isEmpty()) {
             scavengers.despawn(com.fs.starfarer.api.campaign.CampaignEventListener.FleetDespawnReason.OTHER, null);
@@ -142,7 +144,7 @@ public class SalvageLeadContract extends ContractIntel {
     @Override
     public void addOfferText(TextPanelAPI text) {
         text.addPara("\"Found a debris field near " + place() + " on my last run. Good salvage in it, better than "
-                + "I could carry out. A few scavengers were already sniffing around, nothing a real warship can't scare off.\"");
+                + "I could carry out. A few scavengers hide in it. You won't see them until you start digging, but they're nothing a real warship can't handle.\"");
         text.addPara("\"The coordinates are yours for " + Misc.getDGSCredits(fee) + ".\"");
     }
 
@@ -151,8 +153,12 @@ public class SalvageLeadContract extends ContractIntel {
         Color h = Misc.getHighlightColor();
         info.addPara("Location: near %s, %s", 0f, h, place(), Places.howFar(origin.getPrimaryEntity(), anchor));
         info.addPara("The lead goes cold in: %s days", 0f, h, "" + Math.round(durationDays));
-        if (scavengerDeployment > 0) info.addPara("Scavengers at the field: about %s DP", 0f, h, "" + Math.max(10, Math.round(scavengerDeployment / 10f) * 10));
+        if (scavengerDeployment > 0) info.addPara("Scavengers hiding in the field: about %s DP", 0f, h, roundDp());
         addTerms(info, 10f);
+    }
+
+    private String roundDp() {
+        return "" + Math.max(10, Math.round(scavengerDeployment / 10f) * 10);
     }
 
     @Override
@@ -203,6 +209,9 @@ public class SalvageLeadContract extends ContractIntel {
     protected void addDescriptionTop(TooltipMakerAPI info, float width) {
         info.addImage(client.getPortraitSprite(), width, 80f, 10f);
         info.addPara("A debris field near " + place() + ".", 10f);
+        if (HiddenGuards.waiting(debris)) {
+            info.addPara("Scavengers hide in the field: about %s DP.", 10f, Misc.getNegativeHighlightColor(), roundDp());
+        }
     }
 
     @Override

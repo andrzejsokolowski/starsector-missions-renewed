@@ -108,7 +108,7 @@ runs the checks and writes `MissionsRenewed.zip` in this folder. Mod id `mission
 - No check for replaced systems (0.8.4 had one, removed in 0.8.5): Andrzej, 2026-11-15, mods replace systems
   only at sector generation, before any contract exists.
 - Famous ship lead guards (0.8.5, `ShipLeadContract.guards`; 0 on older saves = guarded exactly when escortKey is
-  set): derelicts 30 percent unguarded, 30 percent scavengers (`EnemyFleets.scavengers`, a quarter of the tier's
+  set): derelicts 30 percent unguarded, 30 percent scavengers (`EnemyFleets.buildScavengers`, a quarter of the tier's
   DP), 40 percent a `pickEnemy` fleet of 30 to 100 percent of the tier's DP; a flagship's escort is 60 to 130
   percent minus the ship's DP. Fee = hull value x (0.40 + 0.05 x S-mods), no tier cap (Andrzej: tie it to value; 0.40 since 0.8.6).
 - `src/missionsrenewed/missions/expedition/` - cargo to a planet in an uncolonised system (`Places`), delivered
@@ -162,7 +162,7 @@ runs the checks and writes `MissionsRenewed.zip` in this folder. Mod id `mission
     or the player's commission faction.
   - `lead/SalvageLeadContract`: `Misc.addDebrisField` with BASIC loot worth half the tier reward and extra
     drop-group rolls by tier (`EXTRA_DROPS`, raised in 0.8.0); reaching the field completes the lead, the loot is
-    the game's own salvage screen. A scavenger fleet guards it (`EnemyFleets.scavengers`: scavenger faction,
+    the game's own salvage screen. Scavengers hide in it (`EnemyFleets.buildScavengers`: scavenger faction,
     quality 0, no officers, a quarter of the tier's DP).
   - `retrieval/` (1.2.0, MSR-32, released 2026-12-07 after the author approved the prototype). Data:
     `data/config/missions_renewed/retrieval.json` (`RetrievalTable`, merged across mods, loaded in onApplicationLoad,
@@ -183,10 +183,11 @@ runs the checks and writes `MissionsRenewed.zip` in this folder. Mod id `mission
     `retrieved` is set (backup: the site left the map). From then the client's board lists "Hand over ..."
     (`bar/RetrievalHandOverBarEvent`); docking hands nothing over, so keeping stays a choice. Penalties: never
     retrieved = advance + 40 percent of the pay; retrieved and kept (intel button or deadline) = advance + the
-    items' worth. Tiers 0-1 use the client's own system when it can hold a contract. Guards hide in the site since 1.7.1
+    items' worth. Tiers 0-1 use the client's own system when it can hold a contract. Guards hide in the site since 1.7.1,
+    those of derelict ship leads and salvage leads since 1.7.2
     (author, 2026-12-27: a system's patrols beat the scavengers before the player came): the site's memory has
     `$missions_renewed_guards`, `data/campaign/rules.csv` sends "Explore" to `rulecmd/MRSiteGuards`, which opens the
-    encounter with `RetrievalContract.hiddenGuards` (built then, from the seed); the site's own automated defenses
+    encounter with the site's `combat/HiddenGuards` (kept in the site's memory, built then, from the seed); the site's own automated defenses
     come after. Guards by tier from none to an
     anonymous `pickEnemy` fleet at 60-110 percent of the tier's DP.
   - `MissionFamily.minTier` + `Contracts.canOffer(family, market, tier)`: the bar draws the type first and skips it when the

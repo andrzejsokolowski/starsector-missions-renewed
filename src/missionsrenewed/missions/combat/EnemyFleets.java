@@ -333,19 +333,9 @@ public final class EnemyFleets {
     }
 
     /**
-     * Scavengers picking at a debris field: the game's scavenger ships at the lowest quality (many D-mods), no
-     * officers, hostile to the player. Null when they cannot be built.
+     * Scavengers guarding a site: the game's scavenger ships at the lowest quality (many D-mods), no officers,
+     * hostile to the player, not in any location. Null when they cannot be built.
      */
-    public static CampaignFleetAPI scavengers(int tier, float deployment, SectorEntityToken anchor, Random random) {
-        CampaignFleetAPI fleet = buildScavengers(tier, deployment, anchor, random);
-        if (fleet == null) return null;
-        anchor.getContainingLocation().addEntity(fleet);
-        fleet.setLocation(anchor.getLocation().x, anchor.getLocation().y);
-        fleet.addAssignment(FleetAssignment.ORBIT_AGGRESSIVE, anchor, 1000f, "picking over the debris");
-        return fleet;
-    }
-
-    /** The scavengers of scavengers(), not yet in any location. */
     public static CampaignFleetAPI buildScavengers(int tier, float deployment, SectorEntityToken anchor, Random random) {
         if (Global.getSector().getFaction(Factions.SCAVENGERS) == null) return null;
         CampaignFleetAPI fleet;
